@@ -9,6 +9,9 @@
  * Figtree is used for everything, numbers included; no separate mono font.
  */
 
+/* The shared controls (cx-button, cx-switch, cx-notice, ...); see the comment at its top. */
+@import "./components.css";
+
 /* Tailwind: also scan this package's components for classes (node_modules is not scanned by default). */
 @source "../components";
 
@@ -26,6 +29,15 @@
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-ring: var(--ring);
+  /* Form-field and button borders (at least 3:1 against the background, so fields are visible). */
+  --color-input: var(--input);
+  /* Status: errors and failed checks, passed checks, warnings (fill; text on the page uses warning-foreground). */
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  /* Corner radius of controls: buttons, fields, switches (rounded-control). */
+  --radius-control: var(--control-radius);
 }
 
 @theme {
@@ -63,6 +75,12 @@
   --secondary: oklch(0.7 0.16 55);
   --secondary-foreground: oklch(0.21 0.006 286);
   --ring: var(--primary);
+  --input: oklch(0.66 0.01 286);
+  --destructive: oklch(0.55 0.2 27);
+  --success: oklch(0.52 0.12 155);
+  --warning: oklch(0.7 0.16 70);
+  --warning-foreground: oklch(0.5 0.12 65);
+  --control-radius: 0.25rem;
 }
 
 /* Dark values: used when the user or the system asks for dark. The second
@@ -78,6 +96,11 @@
   --primary-foreground: oklch(0.18 0.005 286);
   --secondary: oklch(0.76 0.14 60);
   --secondary-foreground: oklch(0.18 0.005 286);
+  --input: oklch(0.5 0.01 286);
+  --destructive: oklch(0.65 0.19 25);
+  --success: oklch(0.7 0.13 155);
+  --warning: oklch(0.78 0.14 75);
+  --warning-foreground: oklch(0.8 0.13 75);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -92,6 +115,11 @@
     --primary-foreground: oklch(0.18 0.005 286);
     --secondary: oklch(0.76 0.14 60);
     --secondary-foreground: oklch(0.18 0.005 286);
+    --input: oklch(0.5 0.01 286);
+    --destructive: oklch(0.65 0.19 25);
+    --success: oklch(0.7 0.13 155);
+    --warning: oklch(0.78 0.14 75);
+    --warning-foreground: oklch(0.8 0.13 75);
   }
 }
 

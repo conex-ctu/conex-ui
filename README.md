@@ -16,11 +16,12 @@ For Astro 7 + Tailwind 4. Source components, no build step: the site and the app
 | `components/PageIndex.astro` | a page's table of contents ("On this page"): sticky list beside the content on wide screens, chips below; highlights the section in view (the site's Publications, the cfrp guide) |
 | `components/Footer.astro` | group name, affiliation, FSv and ČVUT logos, navigation, contact |
 | `components/ConEx.astro`, `PostalAddress.astro`, `ContactRow.astro`, `InstitutionLogos.astro`, `Icon.astro` | parts of the above, also used by the site's pages |
-| `conex.css` | colours (light and dark), font, motion tokens, focus ring, view transitions, no-JS fallbacks |
+| `conex.css` | colours (light and dark, status colours included), font, motion tokens, focus ring, view transitions, no-JS fallbacks |
+| `components.css` (imported by `conex.css`) | the shared controls: buttons, links, view switches, disclosures, notices, form fields, tables (see "Components") |
 | `@conex-ctu/ui/build` | `gitBuild()`: the commit and build time for the footer's build line (build time only) |
 | `@conex-ctu/ui` (index) | languages and addresses (`localePath`, `alternatePath`, `langFromPath`), navigation items, links, default contact, the header/footer texts (`shellStrings`) |
 
-Not in it (yet): form inputs, charts and other app components (the page index is the one shared page part). They stay in the apps until a second app needs them.
+Not in it: the apps' markup and behaviour (a number field's parsing, a chart). The controls' look is shared as CSS classes; the markup stays in each app.
 
 ## Addresses and languages
 
@@ -100,6 +101,26 @@ Props worth knowing:
 
 Links in the header and footer are root-relative (`/people/`), so they work from any app on conex.fsv.cvut.cz. In an
 app's dev server they lead to pages that do not exist locally; that is expected.
+
+## Components
+
+Plain CSS classes, prefix `cx-`, in the components layer: a Tailwind utility on the same element still wins
+(`cx-button w-full`). They work in Astro pages and in Svelte islands alike. `demo/pages/components.astro`
+(`/components/` in the demo) shows each one in light and dark.
+
+| Class | Use it for |
+|---|---|
+| `cx-button`, `cx-button cx-button-primary` | One size. Primary for the page's main action (run, continue), at most one in view; plain for the rest. `cx-button-small` only in a tool bar beside a chart or a map. |
+| `cx-link`, `cx-link-quiet` | Blue in running text and for actions; in lists and navigation the text colour, blue on hover. |
+| `cx-switch` | Several views of the same thing; the chosen item has `aria-pressed="true"`, `aria-selected="true"`, `aria-current` or `data-state="on"` and is underlined. Not for actions or filters that add up. |
+| `cx-disclosure` (on `<details>`), `cx-disclosure-trigger` (on a button with `aria-expanded`), `cx-disclosure-quiet` | Hides what most people need not see: more inputs, the calculation steps. Quiet (grey, smaller) for the data under a chart. |
+| `cx-notice`, `cx-notice-info`, `cx-notice-warning`, `cx-notice-error` | A bar on the left and small text; the colour says how serious it is. No filled boxes. |
+| `cx-input`, `cx-input-number`, `cx-field-message`, `cx-field-hint` | Inputs and selects: one per line, the unit after it, the message right under the input (`aria-invalid="true"` turns the border red). Read-only or disabled: grey. |
+| `cx-table` | Tables of values: one row height; `data-num` on a cell right-aligns its number. |
+
+Status colours as Tailwind colours: `text-success` (passed), `text-warning-foreground` (warning as text),
+`text-destructive` (error, failed); `border-input` for field borders (at least 3:1 against the background);
+`rounded-control` for the controls' corner radius.
 
 ## Changing the header or footer
 

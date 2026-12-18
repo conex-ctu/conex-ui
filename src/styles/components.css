@@ -1,0 +1,226 @@
+/*
+ * Shared controls of the ConEx site and its apps: buttons, links, view switches, disclosures, notices, form fields
+ * and tables. Plain CSS classes (prefix cx-) in the components layer, so any Tailwind utility on the same element
+ * still wins (e.g. "cx-button w-full"). They work in Astro pages and in Svelte or other islands alike: the markup
+ * stays in each app, only the look is shared. demo/pages/components.astro shows each one; README.md, "Components",
+ * says when to use which.
+ *
+ * Imported by conex.css; the tokens they use (--input, --destructive, --warning, ...) are defined there.
+ */
+
+@layer components {
+  /* --- Buttons: one size. Primary for the page's main action (run, continue); the plain one for the rest. --- */
+  .cx-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    height: 2rem;
+    padding-inline: 0.875rem;
+    border: 1px solid var(--input);
+    border-radius: var(--control-radius);
+    background-color: var(--background);
+    color: var(--foreground);
+    font-size: var(--text-sm, 0.875rem);
+    line-height: 1.25rem;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .cx-button:hover {
+    background-color: var(--muted);
+  }
+  .cx-button-primary {
+    border-color: var(--primary);
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+  }
+  .cx-button-primary:hover {
+    border-color: color-mix(in oklab, var(--primary) 85%, var(--foreground));
+    background-color: color-mix(in oklab, var(--primary) 85%, var(--foreground));
+  }
+  /* Compact, for tool bars beside a chart or a map. */
+  .cx-button-small {
+    height: 1.75rem;
+    padding-inline: 0.625rem;
+    font-size: var(--text-xs, 0.75rem);
+  }
+  .cx-button:disabled,
+  .cx-button[aria-disabled="true"] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .cx-button:disabled:hover {
+    background-color: var(--background);
+  }
+  .cx-button-primary:disabled:hover {
+    background-color: var(--primary);
+  }
+
+  /* --- Links: blue for actions and links in running text; quiet (text colour, blue on hover) in lists and
+     navigation. --- */
+  .cx-link {
+    color: var(--primary);
+    text-underline-offset: 2px;
+  }
+  .cx-link:hover {
+    text-decoration-line: underline;
+  }
+  .cx-link-quiet {
+    color: inherit;
+    text-underline-offset: 2px;
+  }
+  .cx-link-quiet:hover {
+    color: var(--primary);
+    text-decoration-line: underline;
+  }
+
+  /* --- View switch: one of a few views of the same thing (shape, state, chart). The chosen item carries
+     aria-pressed="true", aria-selected="true", aria-current or data-state="on". --- */
+  .cx-switch {
+    display: inline-flex;
+    flex-wrap: wrap;
+    column-gap: 1.25rem;
+    row-gap: 0.25rem;
+    font-size: var(--text-sm, 0.875rem);
+    line-height: 1.25rem;
+  }
+  .cx-switch > * {
+    padding-block: 0.25rem;
+    border-bottom: 2px solid transparent;
+    color: var(--muted-foreground);
+    cursor: pointer;
+  }
+  .cx-switch > *:hover {
+    color: var(--foreground);
+  }
+  .cx-switch > :is([aria-pressed="true"], [aria-selected="true"], [aria-current]:not([aria-current="false"]), [data-state="on"]) {
+    border-bottom-color: var(--foreground);
+    color: var(--foreground);
+  }
+
+  /* --- Disclosure: more inputs, the calculation steps, a chart's data. On <details> (the summary is the
+     trigger) or on a button with aria-expanded. The quiet one is for secondary detail under a chart. --- */
+  .cx-disclosure > summary,
+  .cx-disclosure-trigger {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.375rem;
+    padding-block: 0.25rem;
+    color: var(--primary);
+    font-size: var(--text-sm, 0.875rem);
+    line-height: 1.25rem;
+    text-align: left;
+    text-underline-offset: 2px;
+    list-style: none;
+    cursor: pointer;
+  }
+  .cx-disclosure > summary::-webkit-details-marker {
+    display: none;
+  }
+  .cx-disclosure > summary::before,
+  .cx-disclosure-trigger::before {
+    content: "▸";
+    display: inline-block;
+    width: 0.625rem;
+    transition: rotate var(--default-transition-duration) var(--default-transition-timing-function);
+  }
+  .cx-disclosure[open] > summary::before,
+  .cx-disclosure-trigger[aria-expanded="true"]::before {
+    rotate: 90deg;
+  }
+  .cx-disclosure > summary:hover,
+  .cx-disclosure-trigger:hover {
+    text-decoration-line: underline;
+  }
+  .cx-disclosure-quiet > summary,
+  .cx-disclosure-trigger.cx-disclosure-quiet {
+    color: var(--muted-foreground);
+    font-size: var(--text-xs, 0.75rem);
+    line-height: 1rem;
+  }
+
+  /* --- Notice: a bar on the left, small text. Neutral, info, warning, error. No filled boxes. --- */
+  .cx-notice {
+    border-left: 3px solid var(--input);
+    padding: 0.125rem 0 0.125rem 0.75rem;
+    font-size: var(--text-sm, 0.875rem);
+    line-height: 1.25rem;
+  }
+  .cx-notice-info {
+    border-left-color: var(--primary);
+  }
+  .cx-notice-warning {
+    border-left-color: var(--warning);
+  }
+  .cx-notice-error {
+    border-left-color: var(--destructive);
+    color: var(--destructive);
+  }
+
+  /* --- Form fields: text and number inputs and selects; the message sits right under the input. --- */
+  .cx-input {
+    height: 2rem;
+    min-width: 0;
+    border: 1px solid var(--input);
+    border-radius: var(--control-radius);
+    background-color: var(--background);
+    padding-inline: 0.5rem;
+    color: var(--foreground);
+  }
+  .cx-input::placeholder {
+    color: var(--muted-foreground);
+  }
+  .cx-input-number {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .cx-input[aria-invalid="true"] {
+    border-color: var(--destructive);
+  }
+  .cx-input:disabled,
+  .cx-input[readonly] {
+    background-color: var(--muted);
+    color: var(--muted-foreground);
+  }
+  .cx-field-message {
+    margin-top: 0.25rem;
+    color: var(--destructive);
+    font-size: var(--text-xs, 0.75rem);
+    line-height: 1rem;
+  }
+  .cx-field-hint {
+    color: var(--muted-foreground);
+    font-size: var(--text-xs, 0.75rem);
+    line-height: 1rem;
+  }
+
+  /* --- Table of values: one row height, numbers right-aligned in columns marked data-num. --- */
+  .cx-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-sm, 0.875rem);
+    line-height: 1.25rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .cx-table th {
+    border-bottom: 1px solid var(--input);
+    padding: 0.375rem 0.5rem;
+    text-align: left;
+    font-weight: 500;
+  }
+  .cx-table td {
+    border-bottom: 1px solid var(--border);
+    padding: 0.375rem 0.5rem;
+  }
+  .cx-table :is(th, td):first-child {
+    padding-left: 0;
+  }
+  .cx-table :is(th, td):last-child {
+    padding-right: 0;
+  }
+  .cx-table :is(th, td)[data-num] {
+    text-align: right;
+    white-space: nowrap;
+  }
+}

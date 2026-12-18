@@ -13,6 +13,8 @@ site and apps use it, and how a version is released.
   0.x) with a note in the PR.
 - Ask before adding dependencies. Keep everything static: no cookies, trackers or runtime fetches.
 - Semantic tokens only; never redraw or recolour the ČVUT/FSv logos (README, "Rules").
-- Only the site frame lives here for now (header, footer, app bar, tokens), plus the page index (PageIndex, the
-  maintainer's decision of 2026-12-18: the site's Publications and the cfrp guide share it). App components (inputs, charts) move here
-  only when a second app needs them, after asking.
+- What lives here: the site frame (header, footer, app bar), the tokens, the page index (PageIndex) and, since the
+  maintainer's decision of 2026-12-18 (more apps are coming), the shared controls in `src/styles/components.css`
+  (buttons, links, view switches, disclosures, notices, form fields, tables) as plain CSS classes. The markup and
+  behaviour stay in the apps; shared Svelte components would add a dependency: ask first. New controls go into
+  components.css and demo/pages/components.astro together.

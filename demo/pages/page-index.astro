@@ -1,0 +1,34 @@
+---
+// The page index (PageIndex.astro) beside a long page, as on the site's Publications page.
+import Demo from '../layouts/Demo.astro';
+import PageIndex from '../../src/components/PageIndex.astro';
+
+const sections = ['Conference papers', 'Journal articles', 'Books and chapters', 'Software', 'Theses'].map(
+  (label, i) => ({ id: `s${i + 1}`, label, count: 5 + 7 * i }),
+);
+---
+
+<Demo title="Page index">
+  <h1 class="text-3xl font-bold tracking-tight">Page index</h1>
+  <div class="mt-6 lg:grid lg:grid-cols-[1fr_260px] lg:gap-12">
+    <PageIndex
+      heading="On this page"
+      items={sections.map((s) => ({ href: `#${s.id}`, label: s.label, count: s.count }))}
+      note="80 items in total"
+      class="lg:sticky lg:top-28 lg:col-start-2 lg:row-start-1 lg:self-start"
+    />
+    <div class="mt-6 min-w-0 lg:col-start-1 lg:row-start-1 lg:mt-0">
+      {
+        sections.map((s) => (
+          <section class="mb-10">
+            <h2 id={s.id} class="text-xl font-semibold">{s.label}</h2>
+            {Array.from({ length: s.count }, (_, k) => (
+              <p class="mt-2 text-muted-foreground">Item {k + 1} of {s.label.toLowerCase()}.</p>
+            ))}
+          </section>
+        ))
+      }
+      <div data-page-index-end aria-hidden="true"></div>
+    </div>
+  </div>
+</Demo>

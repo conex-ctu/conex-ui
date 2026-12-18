@@ -1,0 +1,79 @@
+---
+// A page's table of contents ("On this page"), as on the site's Publications page: on wide screens a list with a left
+// rule, meant to sit sticky beside the content; below lg a wrapping row of chips at the top. The entry whose heading
+// was last scrolled past is highlighted (`data-active`, `aria-current="location"`).
+//
+// The page places it: e.g. `<div class="lg:grid lg:grid-cols-[1fr_260px] lg:gap-12">` with the index
+// `class="lg:sticky lg:top-28 lg:col-start-2 lg:row-start-1 lg:self-start"` and the content in column 1. Put
+// `<div data-page-index-end aria-hidden="true" />` after the content: once it is in view, the last entry is active.
+interface Props {
+  /** The index's heading, e.g. "On this page"; shown on wide screens, read by screen readers on all. */
+  heading: string;
+  /** One entry per section: its anchor (`#id`), label and an optional count shown at the right (e.g. items in it). */
+  items: { href: string; label: string; count?: number }[];
+  /** A short line under the list on wide screens (e.g. a total). */
+  note?: string;
+  /** The heading's id (unique on the page). */
+  id?: string;
+  class?: string;
+}
+
+const { heading, items, note, id = 'page-index', class: className } = Astro.props;
+---
+
+<nav aria-labelledby={id} data-page-index class:list={['text-sm', className]}>
+  <h2 id={id} class="sr-only lg:not-sr-only lg:font-semibold">{heading}</h2>
+  <ul class="flex flex-wrap gap-2 lg:mt-3 lg:flex-col lg:gap-0 lg:border-l lg:border-border">
+    {
+      items.map(({ href, label, count }) => (
+        <li>
+          <a
+            href={href}
+            class="flex items-center gap-2 rounded-full border border-border px-3 py-1 text-muted-foreground transition-colors hover:border-primary hover:text-primary data-active:border-primary data-active:text-primary lg:-ml-px lg:justify-between lg:rounded-none lg:border-0 lg:border-l lg:border-transparent lg:py-1.5 lg:pr-0 lg:pl-4 lg:hover:border-primary lg:data-active:border-primary lg:data-active:font-medium"
+          >
+            <span>{label}</span>
+            {count !== undefined && <span class="font-mono text-xs tabular-nums">{count}</span>}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+  {note && <p class="mt-4 hidden text-xs text-muted-foreground lg:block">{note}</p>}
+</nav>
+
+<script>
+  // Scrollspy: highlights the entry whose heading was last scrolled past the sticky header. The observer only tells
+  // when to look again; the active entry is worked out from the heading positions, so fast scrolls and jumps stay
+  // correct.
+  for (const index of document.querySelectorAll<HTMLElement>('[data-page-index]')) {
+    const links = [...index.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')];
+    const headings = links
+      .map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))))
+      .filter((h): h is HTMLElement => h !== null);
+    const end = document.querySelector<HTMLElement>('[data-page-index-end]');
+    if (headings.length === 0 || !('IntersectionObserver' in window)) continue;
+
+    // scroll-padding-top in conex.css (the sticky header plus air), plus a little slack
+    const offset = (): number => parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) + 8 || 96;
+
+    const update = (): void => {
+      const atEnd = end ? end.getBoundingClientRect().top <= window.innerHeight : false;
+      let active = atEnd ? headings.length - 1 : -1;
+      if (!atEnd) {
+        headings.forEach((h, i) => {
+          if (h.getBoundingClientRect().top <= offset()) active = i;
+        });
+      }
+      links.forEach((a, i) => {
+        a.toggleAttribute('data-active', i === active);
+        if (i === active) a.setAttribute('aria-current', 'location');
+        else a.removeAttribute('aria-current');
+      });
+    };
+
+    // fire whenever a heading (or the end marker) crosses the band just below the header
+    const observer = new IntersectionObserver(update, { rootMargin: `-${offset()}px 0px 0px 0px`, threshold: [0, 1] });
+    for (const el of [...headings, ...(end ? [end] : [])]) observer.observe(el);
+    update();
+  }
+</script>

@@ -13,5 +13,6 @@ site and apps use it, and how a version is released.
   0.x) with a note in the PR.
 - Ask before adding dependencies. Keep everything static: no cookies, trackers or runtime fetches.
 - Semantic tokens only; never redraw or recolour the ČVUT/FSv logos (README, "Rules").
-- Only the site frame lives here for now (header, footer, app bar, tokens). App components (inputs, charts) move here
+- Only the site frame lives here for now (header, footer, app bar, tokens), plus the page index (PageIndex, the
+  maintainer's decision of 2026-12-18: the site's Publications and the cfrp guide share it). App components (inputs, charts) move here
   only when a second app needs them, after asking.

@@ -13,13 +13,14 @@ For Astro 7 + Tailwind 4. Source components, no build step: the site and the app
 | `components/ConexHead.astro` | Figtree font, favicon, theme script (inside `<head>`) |
 | `components/Header.astro` | ConEx wordmark, main navigation, CTU / CTU FCE links, EN \| CS switch, theme toggle, mobile menu |
 | `components/AppBar.astro` | an app's own bar under the header: its name, its links (e.g. the guide), an `actions` slot |
+| `components/PageIndex.astro` | a page's table of contents ("On this page"): sticky list beside the content on wide screens, chips below; highlights the section in view (the site's Publications, the cfrp guide) |
 | `components/Footer.astro` | group name, affiliation, FSv and ČVUT logos, navigation, contact |
 | `components/ConEx.astro`, `PostalAddress.astro`, `ContactRow.astro`, `InstitutionLogos.astro`, `Icon.astro` | parts of the above, also used by the site's pages |
 | `conex.css` | colours (light and dark), font, motion tokens, focus ring, view transitions, no-JS fallbacks |
 | `@conex-ctu/ui/build` | `gitBuild()`: the commit and build time for the footer's build line (build time only) |
 | `@conex-ctu/ui` (index) | languages and addresses (`localePath`, `alternatePath`, `langFromPath`), navigation items, links, default contact, the header/footer texts (`shellStrings`) |
 
-Not in it (yet): form inputs, charts and other app components. They stay in the apps until a second app needs them.
+Not in it (yet): form inputs, charts and other app components (the page index is the one shared page part). They stay in the apps until a second app needs them.
 
 ## Addresses and languages
 

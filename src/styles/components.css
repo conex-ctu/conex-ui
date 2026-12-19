@@ -1,0 +1,1302 @@
+/*
+ * Shared controls of the ConEx site and its apps: page layout, headings, buttons, links, step tabs, view switches,
+ * disclosures, notices, form rows and hints, dialogs, tables, results, formulas, the time-step bar, charts, drawings,
+ * maps, progress, long text and print. Plain CSS classes (prefix cx-) in the components layer, so any Tailwind utility on the same element
+ * still wins (e.g. "cx-button w-full"). They work in Astro pages and in Svelte or other islands alike: the markup
+ * stays in each app, only the look is shared. demo/pages/components.astro shows each one; README.md, "Components",
+ * says when to use which.
+ *
+ * Imported by conex.css; the tokens they use (--input, --destructive, --warning, ...) are defined there.
+ */
+
+@layer components {
+  /* --- Buttons: one size. Primary for the page's main action (run, continue); the plain one for the rest. --- */
+  .cx-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    height: 2rem;
+    padding-inline: 0.875rem;
+    border: 1px solid var(--input);
+    border-radius: var(--control-radius);
+    background-color: var(--background);
+    color: var(--foreground);
+    font-size: var(--text-sm, 0.875rem);
+    line-height: 1.25rem;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .cx-button:hover {
+    background-color: var(--muted);
+  }
+  .cx-button-primary {
+    border-color: var(--primary);
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+  }
+  .cx-button-primary:hover {
+    border-color: color-mix(in oklab, var(--primary) 85%, var(--foreground));
+    background-color: color-mix(in oklab, var(--primary) 85%, var(--foreground));
+  }
+  /* Compact, for tool bars beside a chart or a map. */
+  .cx-button-small {
+    height: 1.75rem;
+    padding-inline: 0.625rem;
+    font-size: var(--text-xs, 0.8125rem);
+  }
+  .cx-button:disabled,
+  .cx-button[aria-disabled="true"] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .cx-button:disabled:hover {
+    background-color: var(--background);
+  }
+  .cx-button-primary:disabled:hover {
+    background-color: var(--primary);
+  }
+
+  /* --- Links: blue for actions and links in running text; quiet (text colour, blue on hover) in lists and
+     navigation. --- */
+  .cx-link {
+    color: var(--primary);
+    text-underline-offset: 2px;
+  }
+  .cx-link:hover {
+    text-decoration-line: underline;
+  }
+  .cx-link-quiet {
+    color: inherit;
+    text-underline-offset: 2px;
+  }
+  .cx-link-quiet:hover {
+    color: var(--primary);
+    text-decoration-line: underline;
+  }
+
+  /* --- View switch: one of a few views of the same thing (shape, state, chart). The chosen item carries
+     aria-pressed="true", aria-selected="true", aria-current or data-state="on". --- */
+  .cx-switch {
+    display: inline-flex;
+    flex-wrap: wrap;
+    column-gap: 1.25rem;
+    row-gap: 0.25rem;
+    font-size: var(--text-sm, 0.875rem);
+    line-height: 1.25rem;
+  }
+  .cx-switch > * {
+    padding-block: 0.25rem;
+    border-bottom: 2px solid transparent;
+    background: linear-gradient(currentColor, currentColor) no-repeat center bottom / 0% 2px border-box;
+    color: var(--muted-foreground);
+    cursor: pointer;
+  }
+  .cx-switch > *:hover {
+    color: var(--foreground);
+  }
+  .cx-switch > :is([aria-pressed="true"], [aria-selected="true"], [aria-current]:not([aria-current="false"]), [data-state="on"]) {
+    background-size: 100% 2px;
+    color: var(--foreground);
+  }
+
+  /* --- Disclosure: more inputs, the calculation steps, a chart's data. On <details> (the summary is the
+     trigger) or on a button with aria-expanded. The quiet one is for secondary detail under a chart. --- */
+  .cx-disclosure > summary,
+  .cx-disclosure-trigger {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.375rem;
+    padding-block: 0.25rem;
+    color: var(--primary);
+    font-size: var(--text-sm, 0.875rem);
+    line-height: 1.25rem;
+    text-align: left;
+    text-underline-offset: 2px;
+    list-style: none;
+    cursor: pointer;
+  }
+  .cx-disclosure > summary::-webkit-details-marker {
+    display: none;
+  }
+  .cx-disclosure > summary::before,
+  .cx-disclosure-trigger::before {
+    content: "▸";
+    display: inline-block;
+    width: 0.625rem;
+    transition: rotate var(--default-transition-duration) var(--default-transition-timing-function);
+  }
+  .cx-disclosure[open] > summary::before,
+  .cx-disclosure-trigger[aria-expanded="true"]::before {
+    rotate: 90deg;
+  }
+  .cx-disclosure > summary:hover,
+  .cx-disclosure-trigger:hover {
+    text-decoration-line: underline;
+  }
+  .cx-disclosure-quiet > summary,
+  .cx-disclosure-trigger.cx-disclosure-quiet {
+    color: var(--muted-foreground);
+    font-size: var(--text-xs, 0.8125rem);
+    line-height: 1rem;
+  }
+
+  /* --- Notice: a bar on the left, small text. Neutral, info, warning, error. No filled boxes. --- */
+  .cx-notice {
+    border-left: 3px solid var(--input);
+    padding: 0.125rem 0 0.125rem 0.75rem;
+    font-size: var(--text-sm, 0.875rem);
+    line-height: 1.25rem;
+  }
+  .cx-notice-info {
+    border-left-color: var(--primary);
+  }
+  .cx-notice-warning {
+    border-left-color: var(--warning);
+  }
+  .cx-notice-error {
+    border-left-color: var(--destructive);
+    color: var(--destructive);
+  }
+
+  /* --- Form fields: text and number inputs and selects; the message sits right under the input. --- */
+  .cx-input {
+    height: 2rem;
+    min-width: 0;
+    border: 1px solid var(--input);
+    border-radius: var(--control-radius);
+    background-color: var(--background);
+    padding-inline: 0.5rem;
+    color: var(--foreground);
+  }
+  .cx-input::placeholder {
+    color: var(--muted-foreground);
+  }
+  .cx-input-number {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .cx-input[aria-invalid="true"] {
+    border-color: var(--destructive);
+  }
+  .cx-input:disabled,
+  .cx-input[readonly] {
+    background-color: var(--muted);
+    color: var(--muted-foreground);
+  }
+  .cx-field-message {
+    margin-top: 0.25rem;
+    color: var(--destructive);
+    font-size: var(--text-xs, 0.8125rem);
+    line-height: 1rem;
+  }
+
+  /* --- Table of values: one row height, numbers right-aligned in columns marked data-num. --- */
+  .cx-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-sm, 0.875rem);
+    line-height: 1.25rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .cx-table th {
+    border-bottom: 1px solid var(--input);
+    padding: 0.375rem 0.5rem;
+    text-align: left;
+    font-weight: 500;
+  }
+  .cx-table td {
+    border-bottom: 1px solid var(--border);
+    padding: 0.375rem 0.5rem;
+  }
+  .cx-table :is(th, td):first-child {
+    padding-left: 0;
+  }
+  .cx-table :is(th, td):last-child {
+    padding-right: 0;
+  }
+  .cx-table :is(th, td)[data-num] {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  /* --- Headings: the page title once; a section heading with the ConEx line under it (it may carry a number and, at the
+     right, a result); a subheading; a small heading over a chart, a map or a table. --- */
+  .cx-h1 {
+    font-size: 1.875rem;
+    line-height: 1.2;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+  }
+  .cx-h2 {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 0.75rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+    font-size: 1.25rem;
+    line-height: 1.4;
+    font-weight: 600;
+  }
+  /* The ConEx section line (the maintainer, 2026-12-19: the site's look): a grey hairline with a short blue mark at
+     its start, as the site's SectionHeading (.rule-tab). */
+  .cx-h2::after,
+  .cx-prose h2::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    width: 2rem;
+    height: 2px;
+    background: var(--primary);
+  }
+  .cx-h3 {
+    font-size: 1rem;
+    line-height: 1.5;
+    font-weight: 600;
+  }
+  .cx-h4 {
+    font-size: var(--text-sm, 0.875rem);
+    line-height: 1.25rem;
+    font-weight: 500;
+  }
+  .cx-heading-number {
+    min-width: 2rem;
+    color: var(--muted-foreground);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .cx-heading-aside {
+    margin-left: auto;
+    font-size: var(--text-sm, 0.875rem);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  /* --- Time steps: a bar of controls over a chart or a map, flat with a line above and below. Many steps: the
+     slider with - and + and the value at the right; a few fixed times: the view switch. --- */
+  .cx-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 1.75rem;
+    row-gap: 0.5rem;
+    padding-block: 0.5rem;
+    border-block: 1px solid var(--border);
+    font-size: var(--text-sm, 0.875rem);
+  }
+  .cx-toolbar-group {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .cx-toolbar-label {
+    color: var(--muted-foreground);
+    font-size: var(--text-xs, 0.8125rem);
+  }
+  .cx-button-icon {
+    width: 2rem;
+    padding-inline: 0;
+    font-size: 1rem;
+  }
+  .cx-button-icon.cx-button-small {
+    width: 1.75rem;
+  }
+  .cx-range {
+    min-width: 8rem;
+    height: 1.25rem;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+  .cx-readout {
+    min-width: 4.5rem;
+    text-align: right;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* --- Charts: a figure with a title, a legend (always, for two series or more), the plot and the data under it.
+     The plot is SVG; its parts take these classes and a series its colour from --series (var(--chart-1), ...). --- */
+  .cx-figure {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    min-width: 0;
+    margin: 0;
+  }
+  .cx-figure > figcaption {
+    font-size: var(--text-sm, 0.875rem);
+    font-weight: 500;
+  }
+  .cx-figure-note {
+    display: block;
+    color: var(--muted-foreground);
+    font-size: var(--text-xs, 0.8125rem);
+    font-weight: 400;
+  }
+  .cx-legend {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1rem;
+    row-gap: 0.125rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-xs, 0.8125rem);
+  }
+  .cx-legend > li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+  .cx-swatch {
+    display: inline-block;
+    width: 1rem;
+    border-top: 2px solid var(--series, var(--chart-1));
+  }
+  .cx-swatch-dashed {
+    border-top-style: dashed;
+  }
+  .cx-chart {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+  }
+  :where(.cx-chart) text {
+    fill: var(--foreground);
+  }
+  .cx-chart-plot {
+    fill: var(--chart-surface);
+  }
+  .cx-chart-grid {
+    stroke: var(--chart-grid);
+    stroke-width: 1;
+  }
+  .cx-chart-axis {
+    stroke: var(--chart-axis);
+    stroke-width: 1;
+  }
+  .cx-chart-tick {
+    fill: var(--muted-foreground);
+  }
+  .cx-chart-title {
+    fill: color-mix(in oklab, var(--foreground) 80%, transparent);
+  }
+  .cx-chart-line {
+    fill: none;
+    stroke: var(--series, var(--chart-1));
+    stroke-width: 2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  .cx-chart-ref {
+    fill: none;
+    stroke: var(--chart-axis);
+    stroke-width: 1;
+    stroke-dasharray: 5 3;
+  }
+  .cx-chart-marker {
+    fill: var(--series, var(--chart-1));
+    stroke: var(--chart-surface);
+    stroke-width: 2;
+  }
+  .cx-chart-label {
+    fill: var(--foreground);
+    font-weight: 500;
+    paint-order: stroke;
+    stroke: var(--chart-surface);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  .cx-chart-crosshair {
+    stroke: var(--muted-foreground);
+    stroke-width: 1;
+    stroke-dasharray: 2 2;
+  }
+  .cx-chart-tooltip {
+    fill: var(--background);
+    stroke: var(--border);
+  }
+
+  /* ===================== Page layout ===================== */
+  /* An app page: the title and a line under it, then the work column and a sidebar that stays in view (results,
+     drawing). Below 64rem the sidebar goes under the work column. */
+  .cx-app-title {
+    font-size: 1.875rem;
+    line-height: 1.2;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+  }
+  .cx-app-subtitle {
+    margin-top: 0.25rem;
+    color: var(--muted-foreground);
+    font-size: 1.0625rem;
+  }
+  .cx-app {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 24rem;
+    column-gap: 3rem;
+    row-gap: 2.5rem;
+    align-items: start;
+  }
+  .cx-app-sidebar {
+    position: sticky;
+    top: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    min-width: 0;
+  }
+  @media (width < 64rem) {
+    .cx-app {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .cx-app-sidebar {
+      position: static;
+    }
+  }
+  /* Spacing: 2.5rem between sections, 1rem inside one. */
+  .cx-sections {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+  }
+
+  /* ===================== Step tabs ===================== */
+  /* The steps of an app: number, a check mark once complete, the current one underlined. Prev/next at the bottom. */
+  .cx-steps {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-bottom: 1px solid var(--border);
+  }
+  .cx-steps :is(a, button) {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.25rem;
+    margin-bottom: -1px;
+    padding-block: 0.5rem;
+    border-bottom: 2px solid transparent;
+    background: linear-gradient(currentColor, currentColor) no-repeat center bottom / 0% 2px border-box;
+    color: var(--muted-foreground);
+    font-size: 0.9375rem;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .cx-steps :is(a, button):hover {
+    color: var(--foreground);
+  }
+  .cx-steps :is(a, button)[aria-current]:not([aria-current="false"]) {
+    background-size: 100% 2px;
+    color: var(--foreground);
+    font-weight: 600;
+  }
+  .cx-step-no {
+    font-variant-numeric: tabular-nums;
+  }
+  .cx-step-done {
+    color: var(--success);
+    font-size: 0.8em;
+  }
+  .cx-step-error {
+    color: var(--destructive);
+    font-weight: 600;
+  }
+  .cx-step-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+  }
+
+  /* ===================== Form rows ===================== */
+  /* One input per line: the label (with its "?" hint), the input, the unit; a line under each row; the message under
+     the input. A checkbox row takes the whole width. Inside "Advanced", the group is indented with a line. */
+  .cx-form {
+    display: flex;
+    flex-direction: column;
+  }
+  .cx-form-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 10rem 4.5rem;
+    column-gap: 0.5rem;
+    align-items: center;
+    padding-block: 0.375rem;
+    border-bottom: 1px solid var(--border);
+    font-size: var(--text-sm, 0.875rem);
+  }
+  .cx-form-row > .cx-field-message {
+    grid-column: 2 / -1;
+  }
+  .cx-form-row > :nth-child(3) {
+    color: var(--muted-foreground);
+  }
+  .cx-label {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 0.375rem;
+  }
+  .cx-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-block: 0.375rem;
+    font-size: var(--text-sm, 0.875rem);
+    cursor: pointer;
+  }
+  .cx-check > input {
+    width: 1rem;
+    height: 1rem;
+    margin: 0;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+  /* A value the user changed from the default, with the way back. */
+  .cx-changed {
+    color: var(--muted-foreground);
+    font-size: var(--text-xs, 0.8125rem);
+    font-weight: 400;
+    white-space: nowrap;
+  }
+  .cx-changed::before {
+    content: "•";
+    margin-right: 0.25rem;
+    color: var(--warning);
+  }
+  .cx-indent {
+    margin-left: 0.25rem;
+    padding-left: 0.875rem;
+    border-left: 2px solid var(--border);
+  }
+
+  /* --- The "?" hint: every hint sits behind it, never as text under the field. The button reveals a small popover
+     (hover, focus or tap); the app supplies the behaviour (popover="hint" with interestfor, or its own tooltip). --- */
+  .cx-hint {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--primary);
+    font-size: var(--text-xs, 0.8125rem);
+    font-weight: 600;
+    line-height: 1;
+    vertical-align: baseline;
+    cursor: help;
+  }
+  .cx-hint:hover {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .cx-hint-popover {
+    max-width: 22rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--control-radius);
+    background: var(--background);
+    color: var(--foreground);
+    box-shadow: 0 4px 16px color-mix(in oklab, var(--foreground) 12%, transparent);
+    font-size: var(--text-sm, 0.875rem);
+    line-height: 1.4;
+  }
+  @supports (position-area: block-end) {
+    .cx-hint-popover[popover] {
+      inset: auto;
+      margin: 0.375rem 0;
+      position-area: block-end span-inline-end;
+      position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+    }
+  }
+
+  /* ===================== Dialog ===================== */
+  /* A native <dialog> opened with showModal(): a title, the text, the choices at the bottom right. */
+  .cx-dialog {
+    width: min(34rem, calc(100vw - 2rem));
+    max-height: calc(100dvh - 2rem);
+    padding: 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--control-radius);
+    background: var(--background);
+    color: var(--foreground);
+    box-shadow: 0 12px 40px color-mix(in oklab, var(--foreground) 18%, transparent);
+  }
+  .cx-dialog:modal {
+    margin: auto;
+    overscroll-behavior: contain;
+  }
+  .cx-dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background-color: transparent;
+  }
+  .cx-dialog[open]::backdrop {
+    background-color: color-mix(in oklab, oklch(0.21 0.006 286) 45%, transparent);
+  }
+  .cx-dialog-title {
+    margin-bottom: 0.75rem;
+    font-size: 1.1875rem;
+    line-height: 1.4;
+    font-weight: 600;
+  }
+  .cx-dialog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+  }
+
+  /* ===================== Results ===================== */
+  /* The overall verdict, the status words and the small grey tags. */
+  .cx-verdict {
+    font-size: 1.1875rem;
+    line-height: 1.4;
+    font-weight: 600;
+  }
+  .cx-status-pass {
+    color: var(--success);
+  }
+  .cx-status-fail {
+    color: var(--destructive);
+  }
+  .cx-status-warn {
+    color: var(--warning-foreground);
+  }
+  .cx-status-none {
+    color: var(--muted-foreground);
+  }
+  .cx-tag {
+    color: var(--muted-foreground);
+    font-size: var(--text-xs, 0.8125rem);
+    font-weight: 400;
+  }
+  /* The summary beside the work: one row per check (name and note, utilisation, status); the governing one shaded. */
+  .cx-summary {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-sm, 0.875rem);
+  }
+  .cx-summary > li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto 5.5rem;
+    column-gap: 0.75rem;
+    align-items: baseline;
+    padding: 0.375rem 0.25rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .cx-summary > li > :nth-child(2) {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .cx-summary > li > :nth-child(3) {
+    text-align: right;
+  }
+  .cx-summary > li[data-governing] {
+    background: var(--muted);
+  }
+  /* A table wider than the screen scrolls inside this, never the page. */
+  .cx-table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  /* Table extras: the row number, a grey note under a name, a shaded column (the state before strengthening). */
+  .cx-table [data-no] {
+    width: 2rem;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+  .cx-table [data-shade] {
+    background: color-mix(in oklab, var(--success) 9%, transparent);
+  }
+  .cx-cell-note {
+    display: block;
+    color: var(--muted-foreground);
+    font-size: var(--text-xs, 0.8125rem);
+  }
+  /* Name - value - unit lists (anchorage values); the small one for version details. */
+  .cx-values {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto 3.5rem;
+    column-gap: 0.5rem;
+    margin: 0;
+    font-size: var(--text-sm, 0.875rem);
+  }
+  .cx-values > div {
+    display: contents;
+  }
+  .cx-values :is(dt, dd) {
+    margin: 0;
+    padding-block: 0.3125rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .cx-values dd {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .cx-values dd + dd {
+    text-align: left;
+    color: var(--muted-foreground);
+  }
+  .cx-values-small {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    column-gap: 1.5rem;
+    row-gap: 0.125rem;
+    margin: 0;
+    font-size: var(--text-xs, 0.8125rem);
+  }
+  .cx-values-small dt {
+    color: var(--muted-foreground);
+  }
+  .cx-values-small dd {
+    margin: 0;
+  }
+  /* Input errors after a check: "step - field: message", each a link to the field. */
+  .cx-error-list {
+    padding-left: 0.75rem;
+    border-left: 3px solid var(--destructive);
+    font-size: var(--text-sm, 0.875rem);
+  }
+  .cx-error-list > :first-child {
+    color: var(--destructive);
+    font-weight: 500;
+  }
+  .cx-error-list ul {
+    margin: 0.25rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cx-error-list li + li {
+    margin-top: 0.125rem;
+  }
+
+  /* ===================== Formulas ===================== */
+  /* Symbols as the standards set them: the quantity letter in italics, the subscript upright, in the formula face
+     (--font-math; the app loads STIX Two Text). No bold in the calculation steps; every "=" must hold. */
+  .cx-sym {
+    font-family: var(--math-font);
+    font-style: italic;
+    font-size: 1.06em;
+    line-height: 1;
+  }
+  .cx-sym sub,
+  .cx-sym-sub {
+    font-family: var(--math-font);
+    font-style: normal;
+    font-size: 0.72em;
+    line-height: 1;
+  }
+  .cx-calc {
+    margin: 0.25rem 0 0.5rem;
+    padding-left: 0.875rem;
+    border-left: 2px solid var(--border);
+    font-size: var(--text-sm, 0.875rem);
+    font-weight: 400;
+  }
+  .cx-calc-stage {
+    margin-top: 0.75rem;
+    padding-bottom: 0.125rem;
+    border-bottom: 1px solid color-mix(in oklab, var(--foreground) 35%, transparent);
+    font-weight: 500;
+  }
+  .cx-calc-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 1rem;
+    padding-block: 0.1875rem;
+  }
+  .cx-calc-line > :first-child {
+    flex: 1 1 auto;
+  }
+  .cx-calc-ref {
+    color: var(--muted-foreground);
+    font-size: var(--text-xs, 0.8125rem);
+    white-space: nowrap;
+  }
+
+  /* ===================== Charts: section diagrams ===================== */
+  .cx-chart-area {
+    fill: color-mix(in oklab, var(--series, var(--chart-1)) 18%, transparent);
+    stroke: var(--series, var(--chart-1));
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+  }
+  .cx-chart-axisline {
+    fill: none;
+    stroke: var(--foreground);
+    stroke-width: 1;
+    stroke-dasharray: 8 3 2 3;
+  }
+  /* Several narrow charts side by side, read together (strain, stress, steel and CFRP). */
+  .cx-chart-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: 1rem;
+  }
+
+  /* ===================== Drawings ===================== */
+  /* Technical drawings: the section, its reinforcement and CFRP, dimension lines; the boundary conditions of the
+     faces in a thermal analysis. */
+  .cx-drawing {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+  }
+  :where(.cx-drawing) text {
+    fill: var(--muted-foreground);
+  }
+  .cx-draw-concrete {
+    fill: var(--draw-concrete);
+    stroke: var(--draw-line);
+    stroke-width: 1.25;
+  }
+  .cx-draw-cover {
+    fill: none;
+    stroke: var(--draw-hidden);
+    stroke-width: 1;
+    stroke-dasharray: 4 3;
+  }
+  .cx-draw-stirrups {
+    fill: var(--draw-band);
+    stroke: none;
+  }
+  .cx-draw-steel {
+    fill: var(--draw-steel);
+  }
+  .cx-draw-cfrp {
+    fill: var(--draw-cfrp);
+  }
+  .cx-draw-dim {
+    fill: none;
+    stroke: var(--muted-foreground);
+    stroke-width: 0.75;
+  }
+  .cx-draw-face-fire {
+    stroke: var(--face-fire);
+    stroke-width: 4;
+  }
+  .cx-draw-face-ambient {
+    stroke: var(--face-ambient);
+    stroke-width: 4;
+  }
+  .cx-draw-face-adiabatic {
+    stroke: var(--face-adiabatic);
+    stroke-width: 4;
+  }
+  .cx-swatch-thick {
+    border-top-width: 4px;
+  }
+
+  /* ===================== Maps ===================== */
+  /* The colour bar under a field map: temperature (light = cold, dark = hot) or stress (blue compression, grey 0,
+     red tension). The map draws with the same scale. */
+  .cx-colorbar {
+    display: grid;
+    gap: 0.25rem;
+    max-width: 20rem;
+    font-size: var(--text-xs, 0.8125rem);
+  }
+  .cx-colorbar::before {
+    content: "";
+    height: 0.75rem;
+    border: 1px solid var(--border);
+    background: var(--colormap, var(--colormap-temperature));
+  }
+  .cx-colorbar > span {
+    display: flex;
+    justify-content: space-between;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ===================== While it calculates ===================== */
+  .cx-progress {
+    --progress-indeterminate-duration: 1.5s;
+    width: 16rem;
+    max-width: 100%;
+    height: 0.375rem;
+    appearance: none;
+    border: 0 solid;
+    border-radius: 1e5px;
+    overflow: clip;
+    container-type: inline-size;
+    background: var(--muted);
+    box-shadow: inset 0 0 0 1px var(--border);
+    vertical-align: middle;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cx-progress {
+      --progress-indeterminate-duration: 10s;
+    }
+  }
+  .cx-progress::-webkit-progress-bar {
+    background: transparent;
+  }
+  .cx-progress::-webkit-progress-value {
+    background: var(--primary);
+    border-radius: 1e5px;
+    transition: inline-size 0.3s;
+    animation: var(--progress-animation, none);
+  }
+  .cx-progress::-moz-progress-bar {
+    background: var(--primary);
+    border-radius: 1e5px;
+    animation: var(--progress-animation, none);
+  }
+  .cx-progress:indeterminate {
+    --progress-animation: cx-progress-indeterminate var(--progress-indeterminate-duration) infinite linear;
+  }
+  /* Results that no longer match the inputs: greyed until the next check. */
+  .cx-stale {
+    opacity: 0.55;
+    transition: opacity 150ms;
+  }
+  /* Before the first result: what to do, in plain words. */
+  .cx-empty {
+    padding-block: 1rem;
+    color: var(--muted-foreground);
+    font-size: var(--text-sm, 0.875rem);
+  }
+  /* A short confirmation next to the action (Copied). */
+  .cx-confirm {
+    color: var(--success);
+    font-size: var(--text-xs, 0.8125rem);
+  }
+  /* A file input dressed as a button: <label class="cx-button"><input type="file" class="sr-only">Open...</label> */
+  .cx-button:has(> input:focus-visible) {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  /* A menu of choices (examples): a popover list under its button. */
+  .cx-menu {
+    min-width: 14rem;
+    margin: 0;
+    padding: 0.25rem;
+    border: 1px solid var(--border);
+    border-radius: var(--control-radius);
+    background: var(--background);
+    color: var(--foreground);
+    box-shadow: 0 4px 16px color-mix(in oklab, var(--foreground) 12%, transparent);
+    font-size: var(--text-sm, 0.875rem);
+    list-style: none;
+  }
+  .cx-menu :is(a, button) {
+    display: block;
+    width: 100%;
+    padding: 0.375rem 0.625rem;
+    border: 0;
+    border-radius: var(--control-radius);
+    background: none;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .cx-menu :is(a, button):is(:hover, :focus-visible) {
+    background: var(--muted);
+  }
+  @supports (position-area: block-end) {
+    .cx-menu[popover] {
+      inset: auto;
+      margin: 0.25rem 0;
+      position-area: block-end span-inline-end;
+      position-try-fallbacks: flip-block;
+    }
+  }
+
+  /* ===================== Long text ===================== */
+  /* Guides and text pages: a readable measure, the headings with a line under them, lists, figures, references. */
+  .cx-prose {
+    max-width: 44rem;
+    font-size: 1rem;
+    line-height: 1.65;
+  }
+  .cx-prose > * + * {
+    margin-top: 1em;
+  }
+  .cx-prose h2 {
+    position: relative;
+    margin-top: 2.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+    font-size: 1.25rem;
+    line-height: 1.4;
+    font-weight: 600;
+  }
+  .cx-prose h3 {
+    margin-top: 1.75rem;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  .cx-prose :is(ul, ol) {
+    padding-left: 1.25rem;
+  }
+  .cx-prose ul {
+    list-style: disc;
+  }
+  .cx-prose ol {
+    list-style: decimal;
+  }
+  .cx-prose li + li {
+    margin-top: 0.25em;
+  }
+  .cx-prose a {
+    color: var(--primary);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 2px;
+  }
+  .cx-prose figure {
+    margin-block: 1.5rem;
+  }
+  .cx-prose figcaption {
+    margin-top: 0.5rem;
+    color: var(--muted-foreground);
+    font-size: var(--text-sm, 0.875rem);
+    line-height: 1.45;
+  }
+  .cx-references {
+    font-size: var(--text-sm, 0.875rem);
+    line-height: 1.5;
+  }
+  .cx-references li::marker {
+    color: var(--muted-foreground);
+  }
+  /* ===================== Motion ===================== */
+  /* Motion answers what the user does: a press, a choice, an opening, a wrong value, a result. Short (60-250 ms),
+     eased out, never on its own and never on numbers. All of it is off under prefers-reduced-motion (conex.css). */
+  .cx-button {
+    transition-property: color, background-color, border-color, scale, opacity;
+    transition-duration: var(--default-transition-duration, 150ms);
+    transition-timing-function: var(--ease-out-soft, ease-out);
+  }
+  .cx-button:active:not(:disabled, [aria-disabled="true"]) {
+    scale: 0.97;
+    transition-duration: 60ms;
+  }
+  /* A button whose action is running ("Run check" while the server works): a small turning ring after the text. */
+  .cx-button[aria-busy="true"] {
+    cursor: progress;
+  }
+  .cx-button[aria-busy="true"]::after {
+    content: "";
+    width: 0.75rem;
+    height: 0.75rem;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: cx-spin 700ms linear infinite;
+  }
+  .cx-input {
+    transition: border-color var(--default-transition-duration, 150ms) var(--ease-out-soft, ease-out),
+      background-color var(--default-transition-duration, 150ms);
+  }
+  .cx-switch > *,
+  .cx-steps :is(a, button) {
+    transition-property: color, background-size;
+    transition-duration: 200ms;
+    transition-timing-function: var(--ease-out-soft, ease-out);
+  }
+
+  /* Popovers (the "?" hint, menus) and the dialog come in from their trigger and fade out. */
+  .cx-hint-popover[popover],
+  .cx-menu[popover] {
+    opacity: 0;
+    translate: 0 -4px;
+    transition-property: opacity, translate, display, overlay;
+    transition-duration: 150ms;
+    transition-timing-function: var(--ease-out-soft, ease-out);
+    transition-behavior: allow-discrete;
+  }
+  .cx-hint-popover[popover]:popover-open,
+  .cx-menu[popover]:popover-open {
+    opacity: 1;
+    translate: 0;
+  }
+  .cx-dialog {
+    opacity: 0;
+    scale: 0.98;
+    transition-property: opacity, scale, display, overlay;
+    transition-duration: 200ms;
+    transition-timing-function: var(--ease-out-soft, ease-out);
+    transition-behavior: allow-discrete;
+  }
+  .cx-dialog[open] {
+    opacity: 1;
+    scale: 1;
+  }
+  @starting-style {
+    .cx-hint-popover[popover]:popover-open,
+    .cx-menu[popover]:popover-open {
+      opacity: 0;
+      translate: 0 -4px;
+    }
+    .cx-dialog[open] {
+      opacity: 0;
+      scale: 0.98;
+    }
+    .cx-dialog[open]::backdrop {
+      background-color: transparent;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .cx-dialog::backdrop {
+      transition-property: background-color, display, overlay;
+      transition-duration: 200ms;
+      transition-behavior: allow-discrete;
+    }
+    /* A disclosure opens and closes smoothly (where the browser can size to auto; elsewhere at once). */
+    .cx-disclosure::details-content {
+      interpolate-size: allow-keywords;
+      overflow: clip;
+      contain: layout;
+      transition-property: block-size, content-visibility;
+      transition-duration: var(--duration-reveal, 250ms);
+      transition-timing-function: var(--ease-out-soft, ease-out);
+      transition-behavior: allow-discrete;
+    }
+    .cx-disclosure:not([open])::details-content {
+      block-size: 0;
+    }
+    /* What appears because of the user: the message under a wrong value, the list of input errors, a new step. */
+    .cx-field-message,
+    .cx-error-list,
+    .cx-step-panel {
+      transition-property: opacity, translate;
+      transition-duration: var(--duration-reveal, 250ms);
+      transition-timing-function: var(--ease-out-soft, ease-out);
+    }
+    @starting-style {
+      .cx-field-message,
+      .cx-error-list {
+        opacity: 0;
+        translate: 0 -3px;
+      }
+      .cx-step-panel {
+        opacity: 0;
+        translate: 0 6px;
+      }
+    }
+    /* After a check: the verdict and the rows come in one after another (the app mounts the block anew for each
+       result). A value that changed since the last check lights up once (cx-flash). */
+    .cx-reveal > * {
+      animation: cx-enter var(--duration-reveal, 250ms) var(--ease-out-soft, ease-out) both;
+      animation-delay: calc(var(--cx-i, 0) * var(--stagger-step, 40ms));
+    }
+    .cx-flash {
+      animation: cx-flash 1.2s var(--ease-out-soft, ease-out);
+    }
+    .cx-confirm {
+      animation: cx-confirm 2.4s var(--ease-out-soft, ease-out) forwards;
+    }
+  }
+  .cx-reveal > :nth-child(2) { --cx-i: 1; }
+  .cx-reveal > :nth-child(3) { --cx-i: 2; }
+  .cx-reveal > :nth-child(4) { --cx-i: 3; }
+  .cx-reveal > :nth-child(5) { --cx-i: 4; }
+  .cx-reveal > :nth-child(6) { --cx-i: 5; }
+  .cx-reveal > :nth-child(7) { --cx-i: 6; }
+  .cx-reveal > :nth-child(8) { --cx-i: 7; }
+  .cx-reveal > :nth-child(n + 9) { --cx-i: 8; }
+}
+
+@keyframes cx-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+@keyframes cx-enter {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+@keyframes cx-flash {
+  from {
+    background-color: color-mix(in oklab, var(--primary) 16%, transparent);
+  }
+}
+@keyframes cx-confirm {
+  0% {
+    opacity: 0;
+    translate: 0 2px;
+  }
+  8%,
+  80% {
+    opacity: 1;
+    translate: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes cx-progress-indeterminate {
+  from,
+  to {
+    inline-size: 30%;
+    margin-right: auto;
+  }
+  from {
+    translate: -100%;
+  }
+  to {
+    translate: 100cqi;
+  }
+}
+
+/* ===================== Print ===================== */
+/* Printouts are light, without the controls; sections and figures do not break across pages. The app switches its
+   theme to light around printing (the tokens follow data-theme). */
+.cx-print-only {
+  display: none;
+}
+@media print {
+  .cx-print-only {
+    display: revert;
+  }
+  .cx-no-print,
+  .cx-hint,
+  .cx-steps,
+  .cx-step-nav,
+  .cx-toolbar {
+    display: none !important;
+  }
+  .cx-app {
+    display: block;
+  }
+  .cx-app-sidebar {
+    position: static;
+  }
+  .cx-stale {
+    opacity: 1;
+  }
+  :is(.cx-h2, .cx-prose h2, .cx-calc-stage) {
+    break-after: avoid;
+  }
+  :is(.cx-figure, .cx-table tr, .cx-summary > li, .cx-values > div, .cx-notice) {
+    break-inside: avoid;
+  }
+}

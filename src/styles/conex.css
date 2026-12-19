@@ -9,6 +9,9 @@
  * Figtree is used for everything, numbers included; no separate mono font.
  */
 
+/* The shared controls (cx-button, cx-switch, cx-notice, ...); see the comment at its top. */
+@import "./components.css";
+
 /* Tailwind: also scan this package's components for classes (node_modules is not scanned by default). */
 @source "../components";
 
@@ -26,11 +29,37 @@
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-ring: var(--ring);
+  /* Form-field and button borders (at least 3:1 against the background, so fields are visible). */
+  --color-input: var(--input);
+  /* Status: errors and failed checks, passed checks, warnings (fill; text on the page uses warning-foreground). */
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  /* Corner radius of controls: buttons, fields, switches (rounded-control). */
+  --radius-control: var(--control-radius);
+  /* Charts (stroke-chart-1, fill-chart-surface, ...). */
+  --color-chart-surface: var(--chart-surface);
+  --color-chart-grid: var(--chart-grid);
+  --color-chart-axis: var(--chart-axis);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-heat-1: var(--chart-heat-1);
+  --color-chart-heat-2: var(--chart-heat-2);
+  --color-chart-heat-3: var(--chart-heat-3);
+  --color-chart-heat-4: var(--chart-heat-4);
+  --color-chart-heat-5: var(--chart-heat-5);
+  /* The formula face (font-math). */
+  --font-math: var(--math-font);
 }
 
 @theme {
   --font-sans:
     "Figtree Variable", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* Small text (hints, notes, tags, captions): 13 px on the site and in every app (the maintainer, 2026-12-19). */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: calc(1.125 / 0.8125);
 
   /* Motion: short and restrained (150-300 ms; photo zoom 500 ms); all of it is off under prefers-reduced-motion. */
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
@@ -63,6 +92,42 @@
   --secondary: oklch(0.7 0.16 55);
   --secondary-foreground: oklch(0.21 0.006 286);
   --ring: var(--primary);
+  --input: oklch(0.66 0.01 286);
+  --destructive: oklch(0.55 0.2 27);
+  --success: oklch(0.52 0.12 155);
+  --warning: oklch(0.7 0.16 70);
+  --warning-foreground: oklch(0.5 0.12 65);
+  --control-radius: 0.25rem;
+  /* Charts: categorical series 1-3 (validated for colour-blind readers, adjacent and all pairs, light and dark) and a
+     5-step heat ramp for one quantity at several times, early = light (light end at least 2:1 on the surface). */
+  --chart-surface: #fcfcfb;
+  --chart-grid: #e5e4df;
+  --chart-axis: #52514e;
+  --chart-1: #2a78d6;
+  --chart-2: #eb6834;
+  --chart-3: #1baf7a;
+  --chart-heat-1: #e18e4b;
+  --chart-heat-2: #c86c28;
+  --chart-heat-3: #ae4900;
+  --chart-heat-4: #942100;
+  --chart-heat-5: #780000;
+  /* Formulas: the face for symbols (the app loads STIX Two Text). */
+  --math-font: "STIX Two Text", "Cambria Math", "Noto Serif", Georgia, serif;
+  /* Technical drawings: concrete, its outline, hidden lines (cover), the stirrup band, reinforcement, CFRP; the faces
+     of a thermal analysis: exposed to fire, ambient, adiabatic. */
+  --draw-concrete: oklch(0.97 0.003 286);
+  --draw-line: oklch(0.35 0.006 286);
+  --draw-hidden: oklch(0.6 0.006 286);
+  --draw-band: oklch(0.21 0.006 286 / 0.12);
+  --draw-steel: oklch(0.35 0.006 286);
+  --draw-cfrp: oklch(0.21 0.006 286);
+  --face-fire: oklch(0.55 0.2 27);
+  --face-ambient: oklch(0.55 0.15 255);
+  --face-adiabatic: oklch(0.35 0.006 286);
+  /* Field maps (the same in light and dark: they are data): temperature light (cold) to dark (hot); stress blue
+     (compression) - grey (0) - red (tension). Sampled from the calculator's OKLCH ramps. */
+  --colormap-temperature: linear-gradient(to right, oklch(0.97 0.02 85), oklch(0.81 0.08 68), oklch(0.65 0.14 57), oklch(0.48 0.17 45), oklch(0.32 0.17 28));
+  --colormap-stress: linear-gradient(to right, oklch(0.4 0.16 255), oklch(0.68 0.08 255), oklch(0.95 0.005 255), oklch(0.7 0.09 25), oklch(0.45 0.18 25));
 }
 
 /* Dark values: used when the user or the system asks for dark. The second
@@ -78,6 +143,31 @@
   --primary-foreground: oklch(0.18 0.005 286);
   --secondary: oklch(0.76 0.14 60);
   --secondary-foreground: oklch(0.18 0.005 286);
+  --input: oklch(0.5 0.01 286);
+  --destructive: oklch(0.65 0.19 25);
+  --success: oklch(0.7 0.13 155);
+  --warning: oklch(0.78 0.14 75);
+  --warning-foreground: oklch(0.8 0.13 75);
+  --chart-surface: #1a1a19;
+  --chart-grid: #33332f;
+  --chart-axis: #a3a29b;
+  --chart-1: #3987e5;
+  --chart-2: #d95926;
+  --chart-3: #199e70;
+  --chart-heat-1: #ac430e;
+  --chart-heat-2: #c6642c;
+  --chart-heat-3: #df8448;
+  --chart-heat-4: #f8a464;
+  --chart-heat-5: #ffc582;
+  --draw-concrete: oklch(0.26 0.006 286);
+  --draw-line: oklch(0.8 0.005 286);
+  --draw-hidden: oklch(0.6 0.006 286);
+  --draw-band: oklch(0.96 0 0 / 0.14);
+  --draw-steel: oklch(0.85 0.005 286);
+  --draw-cfrp: oklch(0.96 0 0);
+  --face-fire: oklch(0.65 0.19 25);
+  --face-ambient: oklch(0.7 0.12 250);
+  --face-adiabatic: oklch(0.8 0.005 286);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -92,6 +182,31 @@
     --primary-foreground: oklch(0.18 0.005 286);
     --secondary: oklch(0.76 0.14 60);
     --secondary-foreground: oklch(0.18 0.005 286);
+    --input: oklch(0.5 0.01 286);
+    --destructive: oklch(0.65 0.19 25);
+    --success: oklch(0.7 0.13 155);
+    --warning: oklch(0.78 0.14 75);
+    --warning-foreground: oklch(0.8 0.13 75);
+    --chart-surface: #1a1a19;
+    --chart-grid: #33332f;
+    --chart-axis: #a3a29b;
+    --chart-1: #3987e5;
+    --chart-2: #d95926;
+    --chart-3: #199e70;
+    --chart-heat-1: #ac430e;
+    --chart-heat-2: #c6642c;
+    --chart-heat-3: #df8448;
+    --chart-heat-4: #f8a464;
+    --chart-heat-5: #ffc582;
+    --draw-concrete: oklch(0.26 0.006 286);
+    --draw-line: oklch(0.8 0.005 286);
+    --draw-hidden: oklch(0.6 0.006 286);
+    --draw-band: oklch(0.96 0 0 / 0.14);
+    --draw-steel: oklch(0.85 0.005 286);
+    --draw-cfrp: oklch(0.96 0 0);
+    --face-fire: oklch(0.65 0.19 25);
+    --face-ambient: oklch(0.7 0.12 250);
+    --face-adiabatic: oklch(0.8 0.005 286);
   }
 }
 

@@ -17,7 +17,7 @@ For Astro 7 + Tailwind 4. Source components, no build step: the site and the app
 | `components/Footer.astro` | group name, affiliation, FSv and ČVUT logos, navigation, contact |
 | `components/ConEx.astro`, `PostalAddress.astro`, `ContactRow.astro`, `InstitutionLogos.astro`, `Icon.astro` | parts of the above, also used by the site's pages |
 | `conex.css` | colours (light and dark, status colours included), font, motion tokens, focus ring, view transitions, no-JS fallbacks |
-| `components.css` (imported by `conex.css`) | the shared controls: buttons, links, view switches, disclosures, notices, form fields, tables (see "Components") |
+| `components.css` (imported by `conex.css`) | the shared look of the apps: headings, buttons, links, view switches, disclosures, notices, form fields and hints, tables, results, formulas, charts, diagrams, drawings, maps, dialogs, menus, long text, print and motion (see "Components") |
 | `@conex-ctu/ui/build` | `gitBuild()`: the commit and build time for the footer's build line (build time only) |
 | `@conex-ctu/ui` (index) | languages and addresses (`localePath`, `alternatePath`, `langFromPath`), navigation items, links, default contact, the header/footer texts (`shellStrings`) |
 
@@ -115,36 +115,40 @@ Plain CSS classes, prefix `cx-`, in the components layer: a Tailwind utility on 
 | `cx-link`, `cx-link-quiet` | Blue in running text and for actions; in lists and navigation the text colour, blue on hover. |
 | `cx-switch` | Several views of the same thing; the chosen item has `aria-pressed="true"`, `aria-selected="true"`, `aria-current` or `data-state="on"` and is underlined. Not for actions or filters that add up. |
 | `cx-disclosure` (on `<details>`), `cx-disclosure-trigger` (on a button with `aria-expanded`), `cx-disclosure-quiet` | Hides what most people need not see: more inputs, the calculation steps. Quiet (grey, smaller) for the data under a chart. |
-| `cx-notice`, `cx-notice-info`, `cx-notice-warning`, `cx-notice-error` | A bar on the left and small text; the colour says how serious it is. No filled boxes. |
+| `cx-notice`, `cx-notice-info`, `cx-notice-warning`, `cx-notice-error` | A bar on the left and small text; the colour says how serious it is. No filled boxes. A warning or an error starts with a word ("Warning:", "Pozor:"), so the colour is not the only sign. |
 | `cx-input`, `cx-input-number`, `cx-field-message` | Inputs and selects: the message about a wrong value right under the input (`aria-invalid="true"` turns the border red). Read-only or disabled: grey. |
 | `cx-form`, `cx-form-row`, `cx-label`, `cx-check`, `cx-changed`, `cx-indent` | One input per line: label, input, unit, a line under each row; checkboxes; a value changed from the default marked, with the way back; the indented group inside "Advanced". |
-| `cx-hint`, `cx-hint-popover` | **Every hint sits behind a "?" next to the label, never as text under the field** (the maintainer, 2026-12-19). The app supplies the behaviour: `popover="hint"` with `interestfor` and `popovertarget`, or its own tooltip. |
+| `cx-hint`, `cx-hint-popover` | **Every hint sits behind a "?" next to the label, never as text under the field** (the maintainer, 2026-12-19). The "?" is the site's circled question-mark icon, grey, blue on hover, focus or while open; the button keeps the text "?" and an `aria-label`. The app supplies the behaviour: `popover="hint"` with `interestfor` and `popovertarget` (a click toggles it; no `popovertargetaction="show"`, which could not be closed where `hint` is not supported), or its own tooltip, which positions the box itself. The input names the popover in `aria-describedby`, so screen readers read the hint with the field. Where anchor positioning is missing, the popover shows in the middle of the window. |
 | `cx-table`, `cx-table-wrap` | Tables of values: one row height; `data-num` right-aligns a number, `data-no` is the row number, `data-shade` shades a column (the state before strengthening), `cx-cell-note` a grey note under a name. A table wider than the screen goes in `cx-table-wrap`. |
 | `cx-app`, `cx-app-sidebar`, `cx-app-title`, `cx-app-subtitle`, `cx-sections` | An app page: the title and a line under it, the work column and a sidebar that stays in view (below 64rem it goes under). |
-| `cx-steps`, `cx-step-no`, `cx-step-done`, `cx-step-error`, `cx-step-nav` | The step tabs: number, a check mark once complete (or "!"), the current one (`aria-current="step"`) underlined; back and continue at the bottom. |
-| `cx-verdict`, `cx-status-pass`, `-fail`, `-warn`, `-none`, `cx-tag` | The verdict in words ("Section passes"), status words in their colour, small grey tags (governing, J.8.1). |
+| `cx-steps`, `cx-step-no`, `cx-step-done`, `cx-step-error`, `cx-step-nav`, `cx-step-panel` | The step tabs: number, a check mark once complete (or "!"), the current one (`aria-current="step"`) underlined; back and continue at the bottom. The mark is `aria-hidden="true"` with a word beside it in `sr-only` ("complete", "has errors"). A printout shows every `cx-step-panel`, also the hidden ones. |
+| `cx-verdict`, `cx-status-pass`, `cx-status-fail`, `cx-status-warning`, `cx-status-none`, `cx-tag` | The verdict in words ("Section passes"), status words in their colour, small grey tags (governing, J.8.1). |
 | `cx-summary` | The results beside the work: one row per check (name and tag, utilisation, status); `data-governing` shades a row. |
 | `cx-values`, `cx-values-small` | Name, value, unit lists (`<dl>` with a `<div>` per row); the small one for version details. |
 | `cx-error-list` | The input errors after a check: a red bar, one line each, a link to the field. |
 | `cx-sym`, `cx-sym-sub`, `cx-calc`, `cx-calc-stage`, `cx-calc-line`, `cx-calc-ref` | Symbols: the letter in italics, the subscript upright, in the formula face (`--math-font`; the app loads STIX Two Text). The calculation steps: no bold, every "=" holds, the clause at the right. |
-| `cx-chart-area`, `cx-chart-axisline`, `cx-chart-row` | Section diagrams: filled where a quantity spreads over the section, the neutral axis dash-dotted, narrow charts side by side. |
-| `cx-drawing`, `cx-draw-*`, `cx-swatch-thick` | Technical drawings: concrete, cover, stirrup band, steel, CFRP, dimensions; faces exposed to fire, ambient, adiabatic. |
+| `cx-chart-area`, `cx-chart-neutral-axis`, `cx-chart-row` | Section diagrams: filled where a quantity spreads over the section, the neutral axis dash-dotted, narrow charts side by side. |
+| `cx-drawing`, `cx-draw-concrete`, `-cover`, `-stirrups`, `-steel`, `-cfrp`, `-dim`, `-face-fire`, `-face-ambient`, `-face-adiabatic`, `cx-swatch-thick` | Technical drawings: concrete, cover, stirrup band, steel, CFRP, dimensions; faces exposed to fire (solid), ambient (dashed, so it differs also without colour), adiabatic. |
 | `cx-colorbar` | The colour bar under a field map; `--colormap: var(--colormap-temperature)` or `var(--colormap-stress)`. |
-| `cx-progress`, `cx-stale`, `cx-empty`, `cx-confirm` | While it calculates: a native `<progress>` (no value: waiting), results greyed while out of date, the text before the first result, a short "Copied". |
+| `cx-progress`, `cx-stale`, `cx-empty`, `cx-confirm` | While it calculates: a native `<progress>` (no value: waiting), results greyed while out of date (always with the notice that says so), the text before the first result, a short "Copied". For "Copied" the app keeps an empty `role="status"` element in the page, puts the text in it and takes it out after about 2.5 s. |
 | `cx-menu`, `cx-dialog`, `cx-dialog-title`, `cx-dialog-actions` | A popover menu under its button (examples); a native `<dialog>` opened with `showModal()`, only when the user must decide before going on. A file input goes inside a `<label class="cx-button">` with `sr-only`. |
 | `cx-prose`, `cx-references` | Guides and text pages: a readable width, headings with a line under them, lists, figures, numbered references. |
-| `cx-print-only`, `cx-no-print` | Printouts are light, without the controls (steps, tool bars, hints); headings stay with what follows, rows and figures do not break. |
+| `cx-print-only`, `cx-no-print` | Printouts are light, without the controls (steps, tool bars, hints); headings stay with what follows, table rows and figures do not break. `cx-print-only` keeps the element's own display in print (e.g. `flex`). |
 | `cx-toolbar`, `cx-toolbar-group`, `cx-toolbar-label`, `cx-range`, `cx-readout`, `cx-button-icon` | The flat bar of settings over a chart or a map. Many time steps: the slider with − and + (`cx-button-icon`) and the value at the right; a few fixed times: `cx-switch`. |
-| `cx-figure`, `cx-figure-note`, `cx-legend`, `cx-swatch`, `cx-chart`, `cx-chart-*` | Charts: a title and what it shows, a legend for two series or more, the SVG plot (`cx-chart-plot`, `-grid`, `-axis`, `-tick`, `-title`, `-line`, `-ref`, `-marker`, `-label`, `-crosshair`, `-tooltip`), the data under it in a quiet disclosure. A series takes its colour from `--series`. |
+| `cx-figure`, `cx-figure-note`, `cx-legend`, `cx-swatch`, `cx-swatch-dashed`, `cx-chart`, `cx-chart-*` | Charts: a title and what it shows, a legend for two series or more, the SVG plot (`cx-chart-plot`, `-grid`, `-axis`, `-tick`, `-title`, `-line`, `-ref`, `-marker`, `-label`, `-crosshair`, `-tooltip`), the data under it in a quiet disclosure. Every chart has the legend and the data, because some series differ by colour only. A series takes its colour from `--series` (a style property on the element). Labels go last in the SVG, clear of the lines. |
 
-Small text (`text-xs`) is 13 px on the site and in every app (the maintainer, 2026-12-19).
+Text and controls are 14 px (`text-sm`); small text (`text-xs`: hints, notes, tags, captions) is Tailwind's 12 px on the site and in every app (the maintainer,
+2026-12-19, after trying 13 px).
 
 Motion answers what the user does (the maintainer, 2026-12-19: the apps should feel light and responsive): buttons give
 under the press, the underline of a view switch or step tab grows under the chosen one, disclosures slide open, hints,
 menus and dialogs come from their trigger, the message under a wrong value drops in, a new step (`cx-step-panel`)
 slides up, a running button shows a small ring (`aria-busy="true"`). After a check the app mounts the results anew in
-`cx-reveal` (rows come in one after another) and marks what changed with `cx-flash`; `cx-confirm` fades out by itself
-after 2.4 s. Short (60-250 ms), never on its own, never on numbers, off under `prefers-reduced-motion`.
+`cx-reveal` (rows come in one after another) and marks what changed with `cx-flash`; `cx-confirm` fades out (the app
+takes the text out, see above). A running button also changes its text ("Checking"), because the ring stands still when
+less motion is asked for. Short (60-250 ms), never on numbers, off under `prefers-reduced-motion`. What is on the page
+when it opens enters once with it; the only motion of its own is a waiting progress bar, which moves slowly when less
+motion is asked for.
 
 Status colours as Tailwind colours: `text-success` (passed), `text-warning-foreground` (warning as text),
 `text-destructive` (error, failed); `border-input` for field borders (at least 3:1 against the background);

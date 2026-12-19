@@ -621,6 +621,9 @@
     height: 1.5rem;
     /* a 24 px target around a 16 px icon, close to the label */
     margin-inline: -0.25rem;
+    /* centred on the label's capitals, not on its line box (measured: 5 px above the baseline at 14 px); a translate,
+       so the label itself does not move */
+    translate: 0 -0.125rem;
     padding: 0;
     border: 0;
     background: none;

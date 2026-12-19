@@ -97,7 +97,8 @@ const strips = [125, 375, 625, 875].map((c) => ({ x: X0 + (c - 40) * k, y: Y0 + 
     <section class="mt-10" aria-labelledby="headings">
       <h2 id="headings" class="text-lg font-semibold">Headings</h2>
       <p class="mt-1 text-sm text-muted-foreground">
-        The page title once. A section heading with a rule under it: it may carry a number and, at the right, a result.
+        The page title once. A section heading with a grey line and a short blue mark under it: it may carry a number
+        and, at the right, a result.
         A subheading inside a section, and a small heading over a chart, a map or a table.
       </p>
       <div class="mt-4 flex flex-col gap-5">
@@ -670,6 +671,57 @@ const strips = [125, 375, 625, 875].map((c) => ({ x: X0 + (c - 40) * k, y: Y0 + 
       </dialog>
     </section>
 
+    <section class="mt-10" aria-labelledby="motion">
+      <h2 id="motion" class="text-lg font-semibold">Motion</h2>
+      <p class="mt-1 text-sm text-muted-foreground">
+        Motion answers what the user does, so the page feels like it responds: a button gives under the press, the
+        underline grows under the chosen view, a disclosure slides open, a hint and a menu come from their button, the
+        message under a wrong value drops in, a new step slides up. After a check the results come in row by row and
+        what changed lights up once. Short, never on its own, never on numbers; off when the system asks for less
+        motion.
+      </p>
+      <div class="mt-4 grid items-start gap-8 sm:grid-cols-2" data-demo-motion>
+        <div class="flex flex-col gap-4">
+          <ol class="cx-steps" data-demo-steps>
+            <li><button type="button" aria-current="step"><span class="cx-step-no">1</span> Section</button></li>
+            <li><button type="button"><span class="cx-step-no">2</span> CFRP</button></li>
+            <li><button type="button"><span class="cx-step-no">3</span> Materials</button></li>
+          </ol>
+          <div class="cx-step-panel cx-form" data-panel="0">
+            <div class="cx-form-row">
+              <label for="m-h">Height <i class="cx-sym">h</i></label>
+              <input id="m-h" class="cx-input cx-input-number" inputmode="decimal" value="250" data-demo-min="100" />
+              <span>mm</span>
+            </div>
+          </div>
+          <div class="cx-step-panel cx-form" data-panel="1" hidden>
+            <div class="cx-form-row"><label for="m-n">Number of strips</label><input id="m-n" class="cx-input cx-input-number" value="4" /><span></span></div>
+          </div>
+          <div class="cx-step-panel cx-form" data-panel="2" hidden>
+            <div class="cx-form-row"><label for="m-c">Concrete class</label><select id="m-c" class="cx-input"><option>C30/37</option></select><span></span></div>
+          </div>
+          <p class="text-xs text-muted-foreground">Type 30 into the height, then change the step.</p>
+        </div>
+        <div class="flex flex-col gap-2">
+          <p class="cx-h2">Results <button type="button" class="cx-button cx-button-primary cx-button-small ml-auto" data-demo-run>Run check</button></p>
+          <div data-demo-results>
+            <div class="cx-reveal">
+              <p class="cx-verdict">Section <span class="cx-status-pass">passes</span></p>
+              <ul class="cx-summary cx-reveal">
+                <li data-governing><span>Flexure <span class="cx-tag">governing</span></span><span>96 %</span><span class="cx-status-pass">passes</span></li>
+                <li><span>Shear</span><span>0 %</span><span class="cx-status-pass">passes</span></li>
+                <li><span>Fire</span><span>34 %</span><span class="cx-status-pass">passes</span></li>
+              </ul>
+            </div>
+          </div>
+          <p class="flex items-center gap-2">
+            <button type="button" class="cx-button cx-button-small" data-demo-copy>Copy report</button>
+            <span data-demo-copied></span>
+          </p>
+        </div>
+      </div>
+    </section>
+
     <section class="mt-10" aria-labelledby="prose">
       <h2 id="prose" class="text-lg font-semibold">Long text</h2>
       <p class="mt-1 text-sm text-muted-foreground">
@@ -699,7 +751,7 @@ const strips = [125, 375, 625, 875].map((c) => ({ x: X0 + (c - 40) * k, y: Y0 + 
       </div>
     </section>
   </div>
-  <section class="mt-16 border-t border-foreground pt-6" aria-labelledby="example">
+  <section class="mt-16 border-t border-border pt-6" aria-labelledby="example">
     <h2 id="example" class="text-lg font-semibold">In an app: one page</h2>
     <p class="mt-1 mb-6 text-sm text-muted-foreground">
       The title and a line under it, the step tabs, the work column and the sidebar that stays in view. Printouts: light,
@@ -798,6 +850,55 @@ const strips = [125, 375, 625, 875].map((c) => ({ x: X0 + (c - 40) * k, y: Y0 + 
     },
     true,
   );
+  // Demo only (Motion): a wrong value shows its message, the steps switch their panel, Run check reveals the results
+  // anew with the changed row lit, Copy report says Copied.
+  for (const box of document.querySelectorAll<HTMLElement>('[data-demo-motion]')) {
+    const tabs = [...box.querySelectorAll<HTMLButtonElement>('[data-demo-steps] button')];
+    const panels = [...box.querySelectorAll<HTMLElement>('[data-panel]')];
+    tabs.forEach((tab, i) =>
+      tab.addEventListener('click', () => {
+        tabs.forEach((t) => (t === tab ? t.setAttribute('aria-current', 'step') : t.removeAttribute('aria-current')));
+        panels.forEach((p, j) => (p.hidden = j !== i));
+      }),
+    );
+    const h = box.querySelector<HTMLInputElement>('[data-demo-min]')!;
+    h.addEventListener('input', () => {
+      const bad = Number(h.value.replace(',', '.')) < Number(h.dataset.demoMin);
+      const row = h.closest('.cx-form-row')!;
+      let msg = row.querySelector('.cx-field-message');
+      h.setAttribute('aria-invalid', String(bad));
+      if (bad && !msg) {
+        msg = Object.assign(document.createElement('p'), { className: 'cx-field-message', textContent: 'At least 100 mm.' });
+        row.append(msg);
+      } else if (!bad) msg?.remove();
+    });
+    const run = box.querySelector<HTMLButtonElement>('[data-demo-run]')!;
+    const results = box.querySelector<HTMLElement>('[data-demo-results]')!;
+    let round = 0;
+    run.addEventListener('click', () => {
+      run.setAttribute('aria-busy', 'true');
+      run.textContent = 'Checking';
+      setTimeout(() => {
+        round++;
+        const shear = round % 2 ? '12 %' : '0 %';
+        results.innerHTML = `<div class="cx-reveal">
+          <p class="cx-verdict">Section <span class="cx-status-pass">passes</span></p>
+          <ul class="cx-summary cx-reveal">
+            <li data-governing><span>Flexure <span class="cx-tag">governing</span></span><span>96 %</span><span class="cx-status-pass">passes</span></li>
+            <li class="cx-flash"><span>Shear</span><span>${shear}</span><span class="cx-status-pass">passes</span></li>
+            <li><span>Fire</span><span>34 %</span><span class="cx-status-pass">passes</span></li>
+          </ul></div>`;
+        run.removeAttribute('aria-busy');
+        run.textContent = 'Run check';
+      }, 1200);
+    });
+    const copy = box.querySelector<HTMLButtonElement>('[data-demo-copy]')!;
+    const copied = box.querySelector<HTMLElement>('[data-demo-copied]')!;
+    copy.addEventListener('click', () => {
+      copied.innerHTML = '<span class="cx-confirm" role="status">Copied</span>';
+      setTimeout(() => (copied.innerHTML = ''), 2400);
+    });
+  }
   // Demo only: the time slider and its - and + buttons move together.
   for (const bar of document.querySelectorAll<HTMLElement>('[data-demo-time]')) {
     const range = bar.querySelector<HTMLInputElement>('input[type=range]')!;

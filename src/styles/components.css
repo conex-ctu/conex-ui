@@ -44,7 +44,7 @@
   .cx-button-small {
     height: 1.75rem;
     padding-inline: 0.625rem;
-    font-size: var(--text-xs, 0.75rem);
+    font-size: var(--text-xs, 0.8125rem);
   }
   .cx-button:disabled,
   .cx-button[aria-disabled="true"] {
@@ -89,6 +89,7 @@
   .cx-switch > * {
     padding-block: 0.25rem;
     border-bottom: 2px solid transparent;
+    background: linear-gradient(currentColor, currentColor) no-repeat center bottom / 0% 2px border-box;
     color: var(--muted-foreground);
     cursor: pointer;
   }
@@ -96,7 +97,7 @@
     color: var(--foreground);
   }
   .cx-switch > :is([aria-pressed="true"], [aria-selected="true"], [aria-current]:not([aria-current="false"]), [data-state="on"]) {
-    border-bottom-color: var(--foreground);
+    background-size: 100% 2px;
     color: var(--foreground);
   }
 
@@ -137,7 +138,7 @@
   .cx-disclosure-quiet > summary,
   .cx-disclosure-trigger.cx-disclosure-quiet {
     color: var(--muted-foreground);
-    font-size: var(--text-xs, 0.75rem);
+    font-size: var(--text-xs, 0.8125rem);
     line-height: 1rem;
   }
 
@@ -187,7 +188,7 @@
   .cx-field-message {
     margin-top: 0.25rem;
     color: var(--destructive);
-    font-size: var(--text-xs, 0.75rem);
+    font-size: var(--text-xs, 0.8125rem);
     line-height: 1rem;
   }
 
@@ -220,7 +221,7 @@
     white-space: nowrap;
   }
 
-  /* --- Headings: the page title once; a section heading with a rule under it (it may carry a number and, at the
+  /* --- Headings: the page title once; a section heading with the ConEx line under it (it may carry a number and, at the
      right, a result); a subheading; a small heading over a chart, a map or a table. --- */
   .cx-h1 {
     font-size: 1.875rem;
@@ -229,15 +230,28 @@
     letter-spacing: -0.025em;
   }
   .cx-h2 {
+    position: relative;
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     column-gap: 0.75rem;
-    padding-bottom: 0.25rem;
-    border-bottom: 1px solid var(--foreground);
-    font-size: 1.1875rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+    font-size: 1.25rem;
     line-height: 1.4;
     font-weight: 600;
+  }
+  /* The ConEx section line (the maintainer, 2026-12-19: the site's look): a grey hairline with a short blue mark at
+     its start, as the site's SectionHeading (.rule-tab). */
+  .cx-h2::after,
+  .cx-prose h2::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    width: 2rem;
+    height: 2px;
+    background: var(--primary);
   }
   .cx-h3 {
     font-size: 1rem;
@@ -281,7 +295,7 @@
   }
   .cx-toolbar-label {
     color: var(--muted-foreground);
-    font-size: var(--text-xs, 0.75rem);
+    font-size: var(--text-xs, 0.8125rem);
   }
   .cx-button-icon {
     width: 2rem;
@@ -321,7 +335,7 @@
   .cx-figure-note {
     display: block;
     color: var(--muted-foreground);
-    font-size: var(--text-xs, 0.75rem);
+    font-size: var(--text-xs, 0.8125rem);
     font-weight: 400;
   }
   .cx-legend {
@@ -332,7 +346,7 @@
     margin: 0;
     padding: 0;
     list-style: none;
-    font-size: var(--text-xs, 0.75rem);
+    font-size: var(--text-xs, 0.8125rem);
   }
   .cx-legend > li {
     display: inline-flex;
@@ -473,6 +487,7 @@
     margin-bottom: -1px;
     padding-block: 0.5rem;
     border-bottom: 2px solid transparent;
+    background: linear-gradient(currentColor, currentColor) no-repeat center bottom / 0% 2px border-box;
     color: var(--muted-foreground);
     font-size: 0.9375rem;
     white-space: nowrap;
@@ -482,7 +497,7 @@
     color: var(--foreground);
   }
   .cx-steps :is(a, button)[aria-current]:not([aria-current="false"]) {
-    border-bottom-color: var(--foreground);
+    background-size: 100% 2px;
     color: var(--foreground);
     font-weight: 600;
   }
@@ -503,7 +518,7 @@
     justify-content: space-between;
     gap: 1rem;
     padding-top: 1rem;
-    border-top: 1px solid var(--foreground);
+    border-top: 1px solid var(--border);
   }
 
   /* ===================== Form rows ===================== */
@@ -552,7 +567,7 @@
   /* A value the user changed from the default, with the way back. */
   .cx-changed {
     color: var(--muted-foreground);
-    font-size: var(--text-xs, 0.75rem);
+    font-size: var(--text-xs, 0.8125rem);
     font-weight: 400;
     white-space: nowrap;
   }
@@ -579,7 +594,7 @@
     border: 0;
     background: none;
     color: var(--primary);
-    font-size: var(--text-xs, 0.75rem);
+    font-size: var(--text-xs, 0.8125rem);
     font-weight: 600;
     line-height: 1;
     vertical-align: baseline;
@@ -628,7 +643,10 @@
   .cx-dialog::backdrop {
     overflow: hidden;
     overscroll-behavior: contain;
-    background: color-mix(in oklab, oklch(0.21 0.006 286) 45%, transparent);
+    background-color: transparent;
+  }
+  .cx-dialog[open]::backdrop {
+    background-color: color-mix(in oklab, oklch(0.21 0.006 286) 45%, transparent);
   }
   .cx-dialog-title {
     margin-bottom: 0.75rem;
@@ -665,7 +683,7 @@
   }
   .cx-tag {
     color: var(--muted-foreground);
-    font-size: var(--text-xs, 0.75rem);
+    font-size: var(--text-xs, 0.8125rem);
     font-weight: 400;
   }
   /* The summary beside the work: one row per check (name and note, utilisation, status); the governing one shaded. */
@@ -710,7 +728,7 @@
   .cx-cell-note {
     display: block;
     color: var(--muted-foreground);
-    font-size: var(--text-xs, 0.75rem);
+    font-size: var(--text-xs, 0.8125rem);
   }
   /* Name - value - unit lists (anchorage values); the small one for version details. */
   .cx-values {
@@ -743,7 +761,7 @@
     column-gap: 1.5rem;
     row-gap: 0.125rem;
     margin: 0;
-    font-size: var(--text-xs, 0.75rem);
+    font-size: var(--text-xs, 0.8125rem);
   }
   .cx-values-small dt {
     color: var(--muted-foreground);
@@ -811,7 +829,7 @@
   }
   .cx-calc-ref {
     color: var(--muted-foreground);
-    font-size: var(--text-xs, 0.75rem);
+    font-size: var(--text-xs, 0.8125rem);
     white-space: nowrap;
   }
 
@@ -898,7 +916,7 @@
     display: grid;
     gap: 0.25rem;
     max-width: 20rem;
-    font-size: var(--text-xs, 0.75rem);
+    font-size: var(--text-xs, 0.8125rem);
   }
   .cx-colorbar::before {
     content: "";
@@ -964,7 +982,7 @@
   /* A short confirmation next to the action (Copied). */
   .cx-confirm {
     color: var(--success);
-    font-size: var(--text-xs, 0.75rem);
+    font-size: var(--text-xs, 0.8125rem);
   }
   /* A file input dressed as a button: <label class="cx-button"><input type="file" class="sr-only">Open...</label> */
   .cx-button:has(> input:focus-visible) {
@@ -1018,10 +1036,11 @@
     margin-top: 1em;
   }
   .cx-prose h2 {
+    position: relative;
     margin-top: 2.5rem;
-    padding-bottom: 0.25rem;
-    border-bottom: 1px solid var(--foreground);
-    font-size: 1.1875rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+    font-size: 1.25rem;
     line-height: 1.4;
     font-weight: 600;
   }
@@ -1063,6 +1082,174 @@
   }
   .cx-references li::marker {
     color: var(--muted-foreground);
+  }
+  /* ===================== Motion ===================== */
+  /* Motion answers what the user does: a press, a choice, an opening, a wrong value, a result. Short (60-250 ms),
+     eased out, never on its own and never on numbers. All of it is off under prefers-reduced-motion (conex.css). */
+  .cx-button {
+    transition-property: color, background-color, border-color, scale, opacity;
+    transition-duration: var(--default-transition-duration, 150ms);
+    transition-timing-function: var(--ease-out-soft, ease-out);
+  }
+  .cx-button:active:not(:disabled, [aria-disabled="true"]) {
+    scale: 0.97;
+    transition-duration: 60ms;
+  }
+  /* A button whose action is running ("Run check" while the server works): a small turning ring after the text. */
+  .cx-button[aria-busy="true"] {
+    cursor: progress;
+  }
+  .cx-button[aria-busy="true"]::after {
+    content: "";
+    width: 0.75rem;
+    height: 0.75rem;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: cx-spin 700ms linear infinite;
+  }
+  .cx-input {
+    transition: border-color var(--default-transition-duration, 150ms) var(--ease-out-soft, ease-out),
+      background-color var(--default-transition-duration, 150ms);
+  }
+  .cx-switch > *,
+  .cx-steps :is(a, button) {
+    transition-property: color, background-size;
+    transition-duration: 200ms;
+    transition-timing-function: var(--ease-out-soft, ease-out);
+  }
+
+  /* Popovers (the "?" hint, menus) and the dialog come in from their trigger and fade out. */
+  .cx-hint-popover[popover],
+  .cx-menu[popover] {
+    opacity: 0;
+    translate: 0 -4px;
+    transition-property: opacity, translate, display, overlay;
+    transition-duration: 150ms;
+    transition-timing-function: var(--ease-out-soft, ease-out);
+    transition-behavior: allow-discrete;
+  }
+  .cx-hint-popover[popover]:popover-open,
+  .cx-menu[popover]:popover-open {
+    opacity: 1;
+    translate: 0;
+  }
+  .cx-dialog {
+    opacity: 0;
+    scale: 0.98;
+    transition-property: opacity, scale, display, overlay;
+    transition-duration: 200ms;
+    transition-timing-function: var(--ease-out-soft, ease-out);
+    transition-behavior: allow-discrete;
+  }
+  .cx-dialog[open] {
+    opacity: 1;
+    scale: 1;
+  }
+  @starting-style {
+    .cx-hint-popover[popover]:popover-open,
+    .cx-menu[popover]:popover-open {
+      opacity: 0;
+      translate: 0 -4px;
+    }
+    .cx-dialog[open] {
+      opacity: 0;
+      scale: 0.98;
+    }
+    .cx-dialog[open]::backdrop {
+      background-color: transparent;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .cx-dialog::backdrop {
+      transition-property: background-color, display, overlay;
+      transition-duration: 200ms;
+      transition-behavior: allow-discrete;
+    }
+    /* A disclosure opens and closes smoothly (where the browser can size to auto; elsewhere at once). */
+    .cx-disclosure::details-content {
+      interpolate-size: allow-keywords;
+      overflow: clip;
+      contain: layout;
+      transition-property: block-size, content-visibility;
+      transition-duration: var(--duration-reveal, 250ms);
+      transition-timing-function: var(--ease-out-soft, ease-out);
+      transition-behavior: allow-discrete;
+    }
+    .cx-disclosure:not([open])::details-content {
+      block-size: 0;
+    }
+    /* What appears because of the user: the message under a wrong value, the list of input errors, a new step. */
+    .cx-field-message,
+    .cx-error-list,
+    .cx-step-panel {
+      transition-property: opacity, translate;
+      transition-duration: var(--duration-reveal, 250ms);
+      transition-timing-function: var(--ease-out-soft, ease-out);
+    }
+    @starting-style {
+      .cx-field-message,
+      .cx-error-list {
+        opacity: 0;
+        translate: 0 -3px;
+      }
+      .cx-step-panel {
+        opacity: 0;
+        translate: 0 6px;
+      }
+    }
+    /* After a check: the verdict and the rows come in one after another (the app mounts the block anew for each
+       result). A value that changed since the last check lights up once (cx-flash). */
+    .cx-reveal > * {
+      animation: cx-enter var(--duration-reveal, 250ms) var(--ease-out-soft, ease-out) both;
+      animation-delay: calc(var(--cx-i, 0) * var(--stagger-step, 40ms));
+    }
+    .cx-flash {
+      animation: cx-flash 1.2s var(--ease-out-soft, ease-out);
+    }
+    .cx-confirm {
+      animation: cx-confirm 2.4s var(--ease-out-soft, ease-out) forwards;
+    }
+  }
+  .cx-reveal > :nth-child(2) { --cx-i: 1; }
+  .cx-reveal > :nth-child(3) { --cx-i: 2; }
+  .cx-reveal > :nth-child(4) { --cx-i: 3; }
+  .cx-reveal > :nth-child(5) { --cx-i: 4; }
+  .cx-reveal > :nth-child(6) { --cx-i: 5; }
+  .cx-reveal > :nth-child(7) { --cx-i: 6; }
+  .cx-reveal > :nth-child(8) { --cx-i: 7; }
+  .cx-reveal > :nth-child(n + 9) { --cx-i: 8; }
+}
+
+@keyframes cx-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+@keyframes cx-enter {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+@keyframes cx-flash {
+  from {
+    background-color: color-mix(in oklab, var(--primary) 16%, transparent);
+  }
+}
+@keyframes cx-confirm {
+  0% {
+    opacity: 0;
+    translate: 0 2px;
+  }
+  8%,
+  80% {
+    opacity: 1;
+    translate: 0;
+  }
+  100% {
+    opacity: 0;
   }
 }
 

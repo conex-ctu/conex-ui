@@ -110,7 +110,7 @@ Plain CSS classes, prefix `cx-`, in the components layer: a Tailwind utility on 
 
 | Class | Use it for |
 |---|---|
-| `cx-h1`, `cx-h2`, `cx-h3`, `cx-h4`, `cx-heading-number`, `cx-heading-aside` | The page title once; a section heading with a rule under it, with an optional number and a result at the right; a subheading; a small heading over a chart, a map or a table. |
+| `cx-h1`, `cx-h2`, `cx-h3`, `cx-h4`, `cx-heading-number`, `cx-heading-aside` | The page title once; a section heading with a grey line and a short blue mark under it (as the site), with an optional number and a result at the right; a subheading; a small heading over a chart, a map or a table. |
 | `cx-button`, `cx-button cx-button-primary` | One size. Primary for the page's main action (run, continue), at most one in view; plain for the rest. `cx-button-small` only in a tool bar beside a chart or a map. |
 | `cx-link`, `cx-link-quiet` | Blue in running text and for actions; in lists and navigation the text colour, blue on hover. |
 | `cx-switch` | Several views of the same thing; the chosen item has `aria-pressed="true"`, `aria-selected="true"`, `aria-current` or `data-state="on"` and is underlined. Not for actions or filters that add up. |
@@ -136,6 +136,15 @@ Plain CSS classes, prefix `cx-`, in the components layer: a Tailwind utility on 
 | `cx-print-only`, `cx-no-print` | Printouts are light, without the controls (steps, tool bars, hints); headings stay with what follows, rows and figures do not break. |
 | `cx-toolbar`, `cx-toolbar-group`, `cx-toolbar-label`, `cx-range`, `cx-readout`, `cx-button-icon` | The flat bar of settings over a chart or a map. Many time steps: the slider with − and + (`cx-button-icon`) and the value at the right; a few fixed times: `cx-switch`. |
 | `cx-figure`, `cx-figure-note`, `cx-legend`, `cx-swatch`, `cx-chart`, `cx-chart-*` | Charts: a title and what it shows, a legend for two series or more, the SVG plot (`cx-chart-plot`, `-grid`, `-axis`, `-tick`, `-title`, `-line`, `-ref`, `-marker`, `-label`, `-crosshair`, `-tooltip`), the data under it in a quiet disclosure. A series takes its colour from `--series`. |
+
+Small text (`text-xs`) is 13 px on the site and in every app (the maintainer, 2026-12-19).
+
+Motion answers what the user does (the maintainer, 2026-12-19: the apps should feel light and responsive): buttons give
+under the press, the underline of a view switch or step tab grows under the chosen one, disclosures slide open, hints,
+menus and dialogs come from their trigger, the message under a wrong value drops in, a new step (`cx-step-panel`)
+slides up, a running button shows a small ring (`aria-busy="true"`). After a check the app mounts the results anew in
+`cx-reveal` (rows come in one after another) and marks what changed with `cx-flash`; `cx-confirm` fades out by itself
+after 2.4 s. Short (60-250 ms), never on its own, never on numbers, off under `prefers-reduced-motion`.
 
 Status colours as Tailwind colours: `text-success` (passed), `text-warning-foreground` (warning as text),
 `text-destructive` (error, failed); `border-input` for field borders (at least 3:1 against the background);

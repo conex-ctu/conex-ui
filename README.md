@@ -40,10 +40,10 @@ upload leaves `apps/*/` and `cs/apps/*/` alone.
 ## Using it in an app or the site
 
 ```bash
-npm install github:conex-ctu/conex-ui#v0.4.0
+npm install github:conex-ctu/conex-ui#v0.5.0
 ```
 
-`package.json` then has `"@conex-ctu/ui": "github:conex-ctu/conex-ui#v0.4.0"`. Peer dependencies: `astro` 7 and
+`package.json` then has `"@conex-ctu/ui": "github:conex-ctu/conex-ui#v0.5.0"`. Peer dependencies: `astro` 7 and
 `tailwindcss` 4 (with `@tailwindcss/vite`).
 
 The global stylesheet:
@@ -170,7 +170,7 @@ Work on a branch here, and try the change in the site or an app with a local cop
 # in the site or the app
 npm install ../conex-ui          # links your local checkout; edits show up on reload
 # ... when done, before committing there:
-npm install github:conex-ctu/conex-ui#v0.4.0
+npm install github:conex-ctu/conex-ui#v0.5.0
 ```
 
 Never commit a `file:` dependency in the site or an app.
@@ -178,9 +178,9 @@ Never commit a `file:` dependency in the site or an app.
 ## Releasing a version
 
 1. PR here; CI (type check and demo build) must be green; screenshots of the demo before merging.
-2. After the merge, tag `main`: `git tag v0.4.0 && git push origin v0.4.0` (semantic versions: a changed prop or
+2. After the merge, tag `main`: `git tag v0.5.0 && git push origin v0.5.0` (semantic versions: a changed prop or
    removed export is a new major version; while at 0.x, a new minor).
-3. In the site and each app, a PR that updates the dependency (`npm install github:conex-ctu/conex-ui#v0.4.0`) and
+3. In the site and each app, a PR that updates the dependency (`npm install github:conex-ctu/conex-ui#v0.5.0`) and
    shows the pages before and after. A change reaches a page only when that site or app is rebuilt and deployed.
 
 ## Rules

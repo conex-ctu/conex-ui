@@ -613,24 +613,39 @@
      (hover, focus or tap); the app supplies the behaviour (popover="hint" with interestfor, or its own tooltip). --- */
   .cx-hint {
     display: inline-flex;
+    flex: none;
+    align-self: center;
     align-items: center;
     justify-content: center;
     width: 1.5rem;
     height: 1.5rem;
+    /* a 24 px target around a 16 px icon, close to the label */
+    margin-inline: -0.25rem;
     padding: 0;
     border: 0;
     background: none;
-    color: var(--primary);
-    /* a control, so the control size: at 12 px the "?" is too easy to miss */
-    font-size: var(--text-sm, 0.875rem);
-    font-weight: 600;
-    line-height: 1;
-    vertical-align: baseline;
+    color: var(--muted-foreground);
+    font-size: 0;
+    vertical-align: middle;
     cursor: help;
   }
-  .cx-hint:hover {
-    text-decoration: underline;
-    text-underline-offset: 2px;
+  /* The circled "?" of the site's icon set (Lucide circle-help, ISC licence, lucide.dev, as conex-web's icons), in the
+     text colour: grey, blue on hover, focus or while open. */
+  .cx-hint::before {
+    content: "";
+    width: 1rem;
+    height: 1rem;
+    background-color: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3'/%3E%3Cpath d='M12 17h.01'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  .cx-hint:is(:hover, :focus-visible, [aria-expanded="true"]) {
+    color: var(--primary);
+  }
+  @media (forced-colors: active) {
+    .cx-hint::before {
+      background-color: ButtonText;
+      forced-color-adjust: none;
+    }
   }
   .cx-hint-popover {
     max-width: 22rem;

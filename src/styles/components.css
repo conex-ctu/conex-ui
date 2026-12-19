@@ -1,6 +1,6 @@
 /*
- * Shared controls of the ConEx site and its apps: buttons, links, view switches, disclosures, notices, form fields
- * and tables. Plain CSS classes (prefix cx-) in the components layer, so any Tailwind utility on the same element
+ * Shared controls of the ConEx site and its apps: headings, buttons, links, view switches, disclosures, notices, form
+ * fields, tables, the time-step bar and charts. Plain CSS classes (prefix cx-) in the components layer, so any Tailwind utility on the same element
  * still wins (e.g. "cx-button w-full"). They work in Astro pages and in Svelte or other islands alike: the markup
  * stays in each app, only the look is shared. demo/pages/components.astro shows each one; README.md, "Components",
  * says when to use which.
@@ -222,5 +222,196 @@
   .cx-table :is(th, td)[data-num] {
     text-align: right;
     white-space: nowrap;
+  }
+
+  /* --- Headings: the page title once; a section heading with a rule under it (it may carry a number and, at the
+     right, a result); a subheading; a small heading over a chart, a map or a table. --- */
+  .cx-h1 {
+    font-size: 1.875rem;
+    line-height: 1.2;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+  }
+  .cx-h2 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 0.75rem;
+    padding-bottom: 0.25rem;
+    border-bottom: 1px solid var(--foreground);
+    font-size: 1.1875rem;
+    line-height: 1.4;
+    font-weight: 600;
+  }
+  .cx-h3 {
+    font-size: 1rem;
+    line-height: 1.5;
+    font-weight: 600;
+  }
+  .cx-h4 {
+    font-size: var(--text-sm, 0.875rem);
+    line-height: 1.25rem;
+    font-weight: 500;
+  }
+  .cx-heading-number {
+    min-width: 2rem;
+    color: var(--muted-foreground);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .cx-heading-aside {
+    margin-left: auto;
+    font-size: var(--text-sm, 0.875rem);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  /* --- Time steps: a bar of controls over a chart or a map, flat with a line above and below. Many steps: the
+     slider with - and + and the value at the right; a few fixed times: the view switch. --- */
+  .cx-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 1.75rem;
+    row-gap: 0.5rem;
+    padding-block: 0.5rem;
+    border-block: 1px solid var(--border);
+    font-size: var(--text-sm, 0.875rem);
+  }
+  .cx-toolbar-group {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .cx-toolbar-label {
+    color: var(--muted-foreground);
+    font-size: var(--text-xs, 0.75rem);
+  }
+  .cx-button-icon {
+    width: 2rem;
+    padding-inline: 0;
+    font-size: 1rem;
+  }
+  .cx-button-icon.cx-button-small {
+    width: 1.75rem;
+  }
+  .cx-range {
+    min-width: 8rem;
+    height: 1.25rem;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+  .cx-readout {
+    min-width: 4.5rem;
+    text-align: right;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* --- Charts: a figure with a title, a legend (always, for two series or more), the plot and the data under it.
+     The plot is SVG; its parts take these classes and a series its colour from --series (var(--chart-1), ...). --- */
+  .cx-figure {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    min-width: 0;
+    margin: 0;
+  }
+  .cx-figure > figcaption {
+    font-size: var(--text-sm, 0.875rem);
+    font-weight: 500;
+  }
+  .cx-figure-note {
+    display: block;
+    color: var(--muted-foreground);
+    font-size: var(--text-xs, 0.75rem);
+    font-weight: 400;
+  }
+  .cx-legend {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1rem;
+    row-gap: 0.125rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-xs, 0.75rem);
+  }
+  .cx-legend > li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+  .cx-swatch {
+    display: inline-block;
+    width: 1rem;
+    border-top: 2px solid var(--series, var(--chart-1));
+  }
+  .cx-swatch-dashed {
+    border-top-style: dashed;
+  }
+  .cx-chart {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+  }
+  :where(.cx-chart) text {
+    fill: var(--foreground);
+  }
+  .cx-chart-plot {
+    fill: var(--chart-surface);
+  }
+  .cx-chart-grid {
+    stroke: var(--chart-grid);
+    stroke-width: 1;
+  }
+  .cx-chart-axis {
+    stroke: var(--chart-axis);
+    stroke-width: 1;
+  }
+  .cx-chart-tick {
+    fill: var(--muted-foreground);
+  }
+  .cx-chart-title {
+    fill: color-mix(in oklab, var(--foreground) 80%, transparent);
+  }
+  .cx-chart-line {
+    fill: none;
+    stroke: var(--series, var(--chart-1));
+    stroke-width: 2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  .cx-chart-ref {
+    fill: none;
+    stroke: var(--chart-axis);
+    stroke-width: 1;
+    stroke-dasharray: 5 3;
+  }
+  .cx-chart-marker {
+    fill: var(--series, var(--chart-1));
+    stroke: var(--chart-surface);
+    stroke-width: 2;
+  }
+  .cx-chart-label {
+    fill: var(--foreground);
+    font-weight: 500;
+    paint-order: stroke;
+    stroke: var(--chart-surface);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  .cx-chart-crosshair {
+    stroke: var(--muted-foreground);
+    stroke-width: 1;
+    stroke-dasharray: 2 2;
+  }
+  .cx-chart-tooltip {
+    fill: var(--background);
+    stroke: var(--border);
   }
 }

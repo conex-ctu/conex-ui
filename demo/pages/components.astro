@@ -13,6 +13,37 @@ const colours = [
   ['warning', 'Warning'],
   ['destructive', 'Error, failed'],
 ];
+// Demo charts: illustrative numbers only, drawn as an app would draw them (SVG, cx-chart-* classes).
+type Pt = [number, number];
+function frame(W: number, H: number, m: { l: number; r: number; t: number; b: number }, xd: Pt, yd: Pt) {
+  const pw = W - m.l - m.r;
+  const ph = H - m.t - m.b;
+  const sx = (x: number) => m.l + ((x - xd[0]) / (xd[1] - xd[0])) * pw;
+  const sy = (y: number) => m.t + ph - ((y - yd[0]) / (yd[1] - yd[0])) * ph;
+  const path = (pts: Pt[]) => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${sx(x).toFixed(1)},${sy(y).toFixed(1)}`).join('');
+  return { W, H, m, pw, ph, sx, sy, path };
+}
+const ticks = (a: number, b: number, d: number) => Array.from({ length: Math.round((b - a) / d) + 1 }, (_, i) => a + i * d);
+
+// Resistance in fire over time
+const fr = frame(520, 260, { l: 48, r: 16, t: 10, b: 40 }, [0, 120], [0, 300]);
+const withCfrp: Pt[] = [[0, 262], [3, 258], [6, 252], [9.1, 247]];
+const withoutCfrp: Pt[] = [[0, 186], [15, 184], [30, 176.4], [45, 166], [60, 152], [75, 138], [90, 124], [105, 111], [120, 99]];
+const tableRows = withoutCfrp.filter(([t]) => t % 30 === 0);
+
+// Temperature through the height at several times (bottom face heated): T = 20 + (Ts - 20) exp(-z / d)
+const pr = frame(300, 260, { l: 44, r: 18, t: 10, b: 40 }, [0, 1000], [0, 150]);
+const times = [
+  { t: 15, Ts: 560, d: 12 },
+  { t: 30, Ts: 690, d: 17 },
+  { t: 60, Ts: 800, d: 24 },
+  { t: 90, Ts: 860, d: 29 },
+  { t: 120, Ts: 900, d: 34 },
+].map((c, i) => ({
+  ...c,
+  colour: `var(--chart-heat-${i + 1})`,
+  pts: ticks(0, 150, 5).map((z) => [20 + (c.Ts - 20) * Math.exp(-z / c.d), z] as Pt),
+}));
 ---
 
 <Demo title="Components">
@@ -36,6 +67,24 @@ const colours = [
           ))
         }
       </ul>
+    </section>
+
+    <section class="mt-10" aria-labelledby="headings">
+      <h2 id="headings" class="text-lg font-semibold">Headings</h2>
+      <p class="mt-1 text-sm text-muted-foreground">
+        The page title once. A section heading with a rule under it: it may carry a number and, at the right, a result.
+        A subheading inside a section, and a small heading over a chart, a map or a table.
+      </p>
+      <div class="mt-4 flex flex-col gap-5">
+        <p class="cx-h1">CFRP strengthening</p>
+        <p class="cx-h2"><span class="cx-heading-number">2.1</span>Concrete</p>
+        <p class="cx-h2">
+          <span class="cx-heading-number">1</span>Flexure <span class="text-sm font-normal text-muted-foreground">J.8.1</span>
+          <span class="cx-heading-aside text-success">passes, 96 %</span>
+        </p>
+        <p class="cx-h3">Section without CFRP after 9.1 min</p>
+        <p class="cx-h4">Temperature map at 30 min</p>
+      </div>
     </section>
 
     <section class="mt-10" aria-labelledby="buttons">
@@ -166,6 +215,137 @@ const colours = [
       </table>
     </section>
 
+    <section class="mt-10" aria-labelledby="time">
+      <h2 id="time" class="text-lg font-semibold">Time steps</h2>
+      <p class="mt-1 text-sm text-muted-foreground">
+        Many steps: the slider with − and + and the time at the right, in a flat bar over the chart or the map with the
+        other settings of that view. A few fixed times: the view switch.
+      </p>
+      <div class="cx-toolbar mt-4" data-demo-time>
+        <div class="cx-toolbar-group min-w-[16rem] flex-1">
+          <button type="button" class="cx-button cx-button-small cx-button-icon" aria-label="Earlier" data-step="-1">−</button>
+          <input type="range" class="cx-range flex-1" min="0" max="24" step="1" value="6" aria-label="Time" />
+          <button type="button" class="cx-button cx-button-small cx-button-icon" aria-label="Later" data-step="1">+</button>
+          <output class="cx-readout">30 min</output>
+        </div>
+        <div class="cx-toolbar-group">
+          <span class="cx-toolbar-label">Colour scale</span>
+          <div class="cx-switch text-xs" role="group" aria-label="Colour scale" data-demo-switch>
+            <button type="button" aria-pressed="true">20–1000 °C</button>
+            <button type="button" aria-pressed="false">this step</button>
+          </div>
+        </div>
+        <div class="cx-toolbar-group">
+          <span class="cx-toolbar-label">Zoom</span>
+          <button type="button" class="cx-button cx-button-small cx-button-icon" aria-label="Zoom out">−</button>
+          <span class="w-10 text-center tabular-nums">1×</span>
+          <button type="button" class="cx-button cx-button-small cx-button-icon" aria-label="Zoom in">+</button>
+        </div>
+      </div>
+      <div class="cx-switch mt-5" role="group" aria-label="Fire duration" data-demo-switch>
+        <button type="button" aria-pressed="false">15 min</button>
+        <button type="button" aria-pressed="true">30 min</button>
+        <button type="button" aria-pressed="false">60 min</button>
+        <button type="button" aria-pressed="false">90 min</button>
+        <button type="button" aria-pressed="false">120 min</button>
+      </div>
+    </section>
+
+    <section class="mt-10" aria-labelledby="charts">
+      <h2 id="charts" class="text-lg font-semibold">Charts</h2>
+      <p class="mt-1 text-sm text-muted-foreground">
+        A title and what it shows; a legend for two series or more; thin lines on a light grid; a label only where it
+        says something. Blue, orange, green for different things; one quantity at several times in the heat ramp, early
+        faint, late strong. Pointing at the plot shows the values; the numbers are under it.
+      </p>
+      <div class="mt-4 grid items-start gap-8 sm:grid-cols-[3fr_2fr]">
+        <figure class="cx-figure">
+          <figcaption>
+            Moment resistance in fire
+            <span class="cx-figure-note">ISO 834 fire on the soffit; the load in fire for comparison.</span>
+          </figcaption>
+          <ul class="cx-legend">
+            <li><span class="cx-swatch" style="--series: var(--chart-1)"></span>with CFRP</li>
+            <li><span class="cx-swatch" style="--series: var(--chart-2)"></span>without CFRP</li>
+            <li><span class="cx-swatch cx-swatch-dashed" style="--series: var(--chart-axis)"></span>load in fire</li>
+          </ul>
+          <svg class="cx-chart" viewBox={`0 0 ${fr.W} ${fr.H}`} role="img" aria-label="Moment resistance in fire against time">
+            <rect class="cx-chart-plot" x={fr.m.l} y={fr.m.t} width={fr.pw} height={fr.ph} />
+            {ticks(0, 300, 50).map((y) => (
+              <>
+                <line class="cx-chart-grid" x1={fr.m.l} x2={fr.m.l + fr.pw} y1={fr.sy(y)} y2={fr.sy(y)} />
+                <text class="cx-chart-tick" x={fr.m.l - 6} y={fr.sy(y) + 4} text-anchor="end">{y}</text>
+              </>
+            ))}
+            {ticks(0, 120, 30).map((x) => (
+              <>
+                <line class="cx-chart-grid" x1={fr.sx(x)} x2={fr.sx(x)} y1={fr.m.t} y2={fr.m.t + fr.ph} />
+                <text class="cx-chart-tick" x={fr.sx(x)} y={fr.m.t + fr.ph + 15} text-anchor="middle">{x}</text>
+              </>
+            ))}
+            <line class="cx-chart-axis" x1={fr.m.l} x2={fr.m.l + fr.pw} y1={fr.sy(0)} y2={fr.sy(0)} />
+            <line class="cx-chart-axis" x1={fr.m.l} x2={fr.m.l} y1={fr.m.t} y2={fr.m.t + fr.ph} />
+            <text class="cx-chart-title" x={fr.m.l + fr.pw / 2} y={fr.H - 6} text-anchor="middle">time t [min]</text>
+            <text class="cx-chart-title" x="12" y={fr.m.t + fr.ph / 2} text-anchor="middle" transform={`rotate(-90 12 ${fr.m.t + fr.ph / 2})`}>
+              <tspan font-style="italic">M</tspan><tspan dy="3" font-size="8">Rd,fi</tspan><tspan dy="-3"> [kNm]</tspan>
+            </text>
+            <path class="cx-chart-ref" d={fr.path([[0, 60], [120, 60]])} />
+            <text class="cx-chart-label" x={fr.sx(120) - 4} y={fr.sy(60) - 6} text-anchor="end">
+              <tspan font-style="italic">M</tspan><tspan dy="3" font-size="8">Ed,fi</tspan><tspan dy="-3"> = 60 kNm</tspan>
+            </text>
+            <path class="cx-chart-line" style="--series: var(--chart-2)" d={fr.path(withoutCfrp)} />
+            <path class="cx-chart-line" style="--series: var(--chart-1)" d={fr.path(withCfrp)} />
+            <circle class="cx-chart-marker" style="--series: var(--chart-1)" cx={fr.sx(9.1)} cy={fr.sy(247)} r="4" />
+            <text class="cx-chart-label" x={fr.sx(9.1) + 8} y={fr.sy(247) + 4}>Tg reached, 9.1 min</text>
+            <line class="cx-chart-crosshair" x1={fr.sx(60)} x2={fr.sx(60)} y1={fr.m.t} y2={fr.m.t + fr.ph} />
+            <circle class="cx-chart-marker" style="--series: var(--chart-2)" cx={fr.sx(60)} cy={fr.sy(152)} r="4" />
+            <g transform={`translate(${fr.sx(60) + 10} ${fr.sy(152) - 58})`}>
+              <rect class="cx-chart-tooltip" width="150" height="42" rx="4" />
+              <text x="8" y="16" font-weight="500">t = 60 min</text>
+              <text x="8" y="32" class="cx-chart-title">without CFRP: 152 kNm</text>
+            </g>
+          </svg>
+          <details class="cx-disclosure cx-disclosure-quiet">
+            <summary>Show data</summary>
+            <table class="cx-table mt-1 max-w-xs text-xs">
+              <thead><tr><th data-num>t [min]</th><th data-num>without CFRP [kNm]</th></tr></thead>
+              <tbody>{tableRows.map(([t, m]) => <tr><td data-num>{t}</td><td data-num>{m}</td></tr>)}</tbody>
+            </table>
+          </details>
+        </figure>
+
+        <figure class="cx-figure">
+          <figcaption>
+            Temperature through the height
+            <span class="cx-figure-note">From the heated face up, at five times.</span>
+          </figcaption>
+          <ul class="cx-legend">
+            {times.map((c) => <li><span class="cx-swatch" style={`--series: ${c.colour}`}></span>{c.t} min</li>)}
+          </ul>
+          <svg class="cx-chart" viewBox={`0 0 ${pr.W} ${pr.H}`} role="img" aria-label="Temperature against height at five times">
+            <rect class="cx-chart-plot" x={pr.m.l} y={pr.m.t} width={pr.pw} height={pr.ph} />
+            {ticks(0, 150, 50).map((y) => (
+              <>
+                <line class="cx-chart-grid" x1={pr.m.l} x2={pr.m.l + pr.pw} y1={pr.sy(y)} y2={pr.sy(y)} />
+                <text class="cx-chart-tick" x={pr.m.l - 6} y={pr.sy(y) + 4} text-anchor="end">{y}</text>
+              </>
+            ))}
+            {ticks(0, 1000, 250).map((x) => (
+              <>
+                <line class="cx-chart-grid" x1={pr.sx(x)} x2={pr.sx(x)} y1={pr.m.t} y2={pr.m.t + pr.ph} />
+                <text class="cx-chart-tick" x={pr.sx(x)} y={pr.m.t + pr.ph + 15} text-anchor="middle">{x}</text>
+              </>
+            ))}
+            <line class="cx-chart-axis" x1={pr.m.l} x2={pr.m.l + pr.pw} y1={pr.sy(0)} y2={pr.sy(0)} />
+            <line class="cx-chart-axis" x1={pr.m.l} x2={pr.m.l} y1={pr.m.t} y2={pr.m.t + pr.ph} />
+            <text class="cx-chart-title" x={pr.m.l + pr.pw / 2} y={pr.H - 6} text-anchor="middle">temperature T [°C]</text>
+            <text class="cx-chart-title" x="12" y={pr.m.t + pr.ph / 2} text-anchor="middle" transform={`rotate(-90 12 ${pr.m.t + pr.ph / 2})`}>height z [mm]</text>
+            {times.map((c) => <path class="cx-chart-line" style={`--series: ${c.colour}`} d={pr.path(c.pts)} />)}
+          </svg>
+        </figure>
+      </div>
+    </section>
+
     <section class="mt-12 border-t border-foreground pt-6" aria-labelledby="example">
       <h2 id="example" class="text-lg font-semibold">In an app: one step</h2>
       <div class="mt-4 grid max-w-xl grid-cols-[1fr_10rem_3rem] items-center gap-x-2 gap-y-3 text-sm">
@@ -198,6 +378,18 @@ const colours = [
     for (const item of items)
       item.addEventListener('click', () => {
         for (const other of items) other.setAttribute('aria-pressed', String(other === item));
+      });
+  }
+  // Demo only: the time slider and its - and + buttons move together.
+  for (const bar of document.querySelectorAll<HTMLElement>('[data-demo-time]')) {
+    const range = bar.querySelector<HTMLInputElement>('input[type=range]')!;
+    const out = bar.querySelector<HTMLOutputElement>('output')!;
+    const show = () => (out.value = `${Number(range.value) * 5} min`);
+    range.addEventListener('input', show);
+    for (const b of bar.querySelectorAll<HTMLButtonElement>('[data-step]'))
+      b.addEventListener('click', () => {
+        range.value = String(Number(range.value) + Number(b.dataset.step));
+        show();
       });
   }
 </script>

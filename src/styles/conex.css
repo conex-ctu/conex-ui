@@ -38,6 +38,18 @@
   --color-warning-foreground: var(--warning-foreground);
   /* Corner radius of controls: buttons, fields, switches (rounded-control). */
   --radius-control: var(--control-radius);
+  /* Charts (stroke-chart-1, fill-chart-surface, ...). */
+  --color-chart-surface: var(--chart-surface);
+  --color-chart-grid: var(--chart-grid);
+  --color-chart-axis: var(--chart-axis);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-heat-1: var(--chart-heat-1);
+  --color-chart-heat-2: var(--chart-heat-2);
+  --color-chart-heat-3: var(--chart-heat-3);
+  --color-chart-heat-4: var(--chart-heat-4);
+  --color-chart-heat-5: var(--chart-heat-5);
 }
 
 @theme {
@@ -81,6 +93,19 @@
   --warning: oklch(0.7 0.16 70);
   --warning-foreground: oklch(0.5 0.12 65);
   --control-radius: 0.25rem;
+  /* Charts: categorical series 1-3 (validated for colour-blind readers, adjacent and all pairs, light and dark) and a
+     5-step heat ramp for one quantity at several times, early = light (light end at least 2:1 on the surface). */
+  --chart-surface: #fcfcfb;
+  --chart-grid: #e5e4df;
+  --chart-axis: #52514e;
+  --chart-1: #2a78d6;
+  --chart-2: #eb6834;
+  --chart-3: #1baf7a;
+  --chart-heat-1: #e18e4b;
+  --chart-heat-2: #c86c28;
+  --chart-heat-3: #ae4900;
+  --chart-heat-4: #942100;
+  --chart-heat-5: #780000;
 }
 
 /* Dark values: used when the user or the system asks for dark. The second
@@ -101,6 +126,17 @@
   --success: oklch(0.7 0.13 155);
   --warning: oklch(0.78 0.14 75);
   --warning-foreground: oklch(0.8 0.13 75);
+  --chart-surface: #1a1a19;
+  --chart-grid: #33332f;
+  --chart-axis: #a3a29b;
+  --chart-1: #3987e5;
+  --chart-2: #d95926;
+  --chart-3: #199e70;
+  --chart-heat-1: #ac430e;
+  --chart-heat-2: #c6642c;
+  --chart-heat-3: #df8448;
+  --chart-heat-4: #f8a464;
+  --chart-heat-5: #ffc582;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -120,6 +156,17 @@
     --success: oklch(0.7 0.13 155);
     --warning: oklch(0.78 0.14 75);
     --warning-foreground: oklch(0.8 0.13 75);
+    --chart-surface: #1a1a19;
+    --chart-grid: #33332f;
+    --chart-axis: #a3a29b;
+    --chart-1: #3987e5;
+    --chart-2: #d95926;
+    --chart-3: #199e70;
+    --chart-heat-1: #ac430e;
+    --chart-heat-2: #c6642c;
+    --chart-heat-3: #df8448;
+    --chart-heat-4: #f8a464;
+    --chart-heat-5: #ffc582;
   }
 }
 

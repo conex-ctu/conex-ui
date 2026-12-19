@@ -110,6 +110,7 @@ Plain CSS classes, prefix `cx-`, in the components layer: a Tailwind utility on 
 
 | Class | Use it for |
 |---|---|
+| `cx-h1`, `cx-h2`, `cx-h3`, `cx-h4`, `cx-heading-number`, `cx-heading-aside` | The page title once; a section heading with a rule under it, with an optional number and a result at the right; a subheading; a small heading over a chart, a map or a table. |
 | `cx-button`, `cx-button cx-button-primary` | One size. Primary for the page's main action (run, continue), at most one in view; plain for the rest. `cx-button-small` only in a tool bar beside a chart or a map. |
 | `cx-link`, `cx-link-quiet` | Blue in running text and for actions; in lists and navigation the text colour, blue on hover. |
 | `cx-switch` | Several views of the same thing; the chosen item has `aria-pressed="true"`, `aria-selected="true"`, `aria-current` or `data-state="on"` and is underlined. Not for actions or filters that add up. |
@@ -117,10 +118,16 @@ Plain CSS classes, prefix `cx-`, in the components layer: a Tailwind utility on 
 | `cx-notice`, `cx-notice-info`, `cx-notice-warning`, `cx-notice-error` | A bar on the left and small text; the colour says how serious it is. No filled boxes. |
 | `cx-input`, `cx-input-number`, `cx-field-message`, `cx-field-hint` | Inputs and selects: one per line, the unit after it, the message right under the input (`aria-invalid="true"` turns the border red). Read-only or disabled: grey. |
 | `cx-table` | Tables of values: one row height; `data-num` on a cell right-aligns its number. |
+| `cx-toolbar`, `cx-toolbar-group`, `cx-toolbar-label`, `cx-range`, `cx-readout`, `cx-button-icon` | The flat bar of settings over a chart or a map. Many time steps: the slider with − and + (`cx-button-icon`) and the value at the right; a few fixed times: `cx-switch`. |
+| `cx-figure`, `cx-figure-note`, `cx-legend`, `cx-swatch`, `cx-chart`, `cx-chart-*` | Charts: a title and what it shows, a legend for two series or more, the SVG plot (`cx-chart-plot`, `-grid`, `-axis`, `-tick`, `-title`, `-line`, `-ref`, `-marker`, `-label`, `-crosshair`, `-tooltip`), the data under it in a quiet disclosure. A series takes its colour from `--series`. |
 
 Status colours as Tailwind colours: `text-success` (passed), `text-warning-foreground` (warning as text),
 `text-destructive` (error, failed); `border-input` for field borders (at least 3:1 against the background);
 `rounded-control` for the controls' corner radius.
+
+Chart colours: `--chart-1` to `--chart-3` for different things (blue, orange, green; validated for colour-blind
+readers in light and dark), `--chart-heat-1` to `--chart-heat-5` for one quantity at several times (early faint,
+late strong), and `--chart-surface`, `--chart-grid`, `--chart-axis` for the plot.
 
 ## Changing the header or footer
 

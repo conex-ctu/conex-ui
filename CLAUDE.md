@@ -14,7 +14,8 @@ site and apps use it, and how a version is released.
 - Ask before adding dependencies. Keep everything static: no cookies, trackers or runtime fetches.
 - Semantic tokens only; never redraw or recolour the ČVUT/FSv logos (README, "Rules").
 - What lives here: the site frame (header, footer, app bar), the tokens, the page index (PageIndex) and, since the
-  maintainer's decision of 2026-12-18 (more apps are coming), the shared controls in `src/styles/components.css`
-  (buttons, links, view switches, disclosures, notices, form fields, tables) as plain CSS classes. The markup and
+  maintainer's decision of 2026-12-18 (more apps are coming), the shared look of the apps in
+  `src/styles/components.css` (headings, controls, form fields, results, formulas, charts, drawings, dialogs, print,
+  motion) as plain CSS classes. The markup and
   behaviour stay in the apps; shared Svelte components would add a dependency: ask first. New controls go into
   components.css and demo/pages/components.astro together.

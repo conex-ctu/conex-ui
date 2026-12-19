@@ -47,7 +47,7 @@ const times = [
 }));
 // Section diagrams at the resistance (strain, concrete stress, steel and CFRP), height z = 0..250 mm.
 const zNa = 169.6;
-const dg = (xd: Pt) => frame(200, 230, { l: 34, r: 12, t: 10, b: 36 }, xd, [0, 250]);
+const dg = (xd: Pt) => frame(200, 230, { l: 46, r: 12, t: 10, b: 36 }, xd, [0, 250]);
 const dStrain = dg([-5, 8]);
 const strainArea: Pt[] = [[0, 0], [6.38, 0], [-3.5, 250], [0, 250]];
 const dConc = dg([-25, 5]);
@@ -183,6 +183,10 @@ const strips = [125, 375, 625, 875].map((c) => ({ x: X0 + (c - 40) * k, y: Y0 + 
           <summary>Show data</summary>
           <p class="mt-1 text-xs text-muted-foreground">ε = 0, −1, −2, −3.5 ‰</p>
         </details>
+        <button type="button" class="cx-disclosure-trigger" aria-expanded="false" aria-controls="d-more" data-demo-toggle>
+          Where the app opens it itself: a button
+        </button>
+        <p id="d-more" class="mt-1 mb-2 border-l-2 border-border pl-3 text-sm" hidden>The same look on a button with aria-expanded.</p>
       </div>
     </section>
 
@@ -213,7 +217,7 @@ const strips = [125, 375, 625, 875].map((c) => ({ x: X0 + (c - 40) * k, y: Y0 + 
             ><label for="d-b">Width <i class="cx-sym">b</i></label>
             <DemoHint id="d-b-hint" label="About width b">The whole width of the section; for a slab, the strip you check, usually 1000 mm.</DemoHint></span
           >
-          <input id="d-b" class="cx-input cx-input-number" inputmode="decimal" value="1000" />
+          <input id="d-b" class="cx-input cx-input-number" inputmode="decimal" value="1000" aria-describedby="d-b-hint" />
           <span>mm</span>
         </div>
         <div class="cx-form-row">
@@ -221,7 +225,7 @@ const strips = [125, 375, 625, 875].map((c) => ({ x: X0 + (c - 40) * k, y: Y0 + 
             ><label for="d-h">Height <i class="cx-sym">h</i></label>
             <DemoHint id="d-h-hint" label="About height h">The overall height, slab included.</DemoHint></span
           >
-          <input id="d-h" class="cx-input cx-input-number" inputmode="decimal" value="30" aria-invalid="true" aria-describedby="d-h-msg" />
+          <input id="d-h" class="cx-input cx-input-number" inputmode="decimal" value="30" aria-invalid="true" aria-describedby="d-h-msg d-h-hint" />
           <span>mm</span>
           <p id="d-h-msg" class="cx-field-message">At least 100 mm.</p>
         </div>
@@ -240,8 +244,11 @@ const strips = [125, 375, 625, 875].map((c) => ({ x: X0 + (c - 40) * k, y: Y0 + 
           <span>W/(m·K)</span>
         </div>
         <div class="cx-form-row">
-          <label for="d-g">Partial factor <i class="cx-sym">γ<sub>C</sub></i></label>
-          <input id="d-g" class="cx-input cx-input-number" value="1.5" readonly />
+          <span class="cx-label"
+            ><label for="d-g">Partial factor <i class="cx-sym">γ<sub>C</sub></i></label>
+            <DemoHint id="d-g-hint" label="About partial factor γC">Set by the design situation; it changes with it.</DemoHint></span
+          >
+          <input id="d-g" class="cx-input cx-input-number" value="1.5" readonly aria-describedby="d-g-hint" />
           <span></span>
         </div>
         <details class="cx-disclosure mt-2" open>
@@ -261,7 +268,8 @@ const strips = [125, 375, 625, 875].map((c) => ({ x: X0 + (c - 40) * k, y: Y0 + 
     <section class="mt-10" aria-labelledby="table">
       <h2 id="table" class="text-lg font-semibold">Table of values</h2>
       <p class="mt-1 text-sm text-muted-foreground">One row height; numbers right-aligned; the result in its status colour.</p>
-      <table class="cx-table mt-4">
+      <div class="cx-table-wrap mt-4">
+      <table class="cx-table">
         <thead>
           <tr><th>Check</th><th data-num>Effect</th><th data-num>Resistance</th><th data-num>Utilisation</th><th data-num>Result</th></tr>
         </thead>
@@ -271,6 +279,7 @@ const strips = [125, 375, 625, 875].map((c) => ({ x: X0 + (c - 40) * k, y: Y0 + 
           <tr><td>Fire, 30 min</td><td data-num>60 kNm</td><td data-num>176.4 kNm</td><td data-num>34 %</td><td data-num class="text-success">passes</td></tr>
         </tbody>
       </table>
+      </div>
     </section>
 
     <section class="mt-10" aria-labelledby="results">
@@ -286,7 +295,7 @@ const strips = [125, 375, 625, 875].map((c) => ({ x: X0 + (c - 40) * k, y: Y0 + 
           <p class="mt-2 flex flex-wrap gap-x-5 text-sm">
             <span class="cx-status-pass">passes</span>
             <span class="cx-status-fail">fails</span>
-            <span class="cx-status-warn">indicative</span>
+            <span class="cx-status-warning">indicative</span>
             <span class="cx-status-none">not checked</span>
             <span class="cx-tag">governing</span>
           </p>
@@ -473,7 +482,7 @@ const strips = [125, 375, 625, 875].map((c) => ({ x: X0 + (c - 40) * k, y: Y0 + 
             <span class="cx-figure-note">From the heated face up, at five times.</span>
           </figcaption>
           <ul class="cx-legend">
-            {times.map((c) => <li><span class="cx-swatch" style={`--series: ${c.colour}`}></span>{c.t} min</li>)}
+            {times.map((c, i) => <li><span class="cx-swatch" style={`--series: ${c.colour}`}></span>{c.t}{i === times.length - 1 ? ' min' : ''}</li>)}
           </ul>
           <svg class="cx-chart" viewBox={`0 0 ${pr.W} ${pr.H}`} role="img" aria-label="Temperature against height at five times">
             <rect class="cx-chart-plot" x={pr.m.l} y={pr.m.t} width={pr.pw} height={pr.ph} />
@@ -543,11 +552,11 @@ const strips = [125, 375, 625, 875].map((c) => ({ x: X0 + (c - 40) * k, y: Y0 + 
                 {i === 0 && (
                   <>
                     <circle class="cx-chart-marker" style="--series: var(--chart-1)" cx={f.sx(-3.5)} cy={f.sy(250)} r="3.5" />
-                    <text class="cx-chart-label" x={f.sx(-3.5) + 6} y={f.sy(250) + 12}>εc = −3.5</text>
+                    <text class="cx-chart-label" x={f.sx(0) + 6} y={f.sy(250) + 12}>εc = −3.5</text>
                   </>
                 )}
-                <path class="cx-chart-axisline" d={f.path([[f === dStrain ? -5 : f === dConc ? -25 : 0, zNa], [f === dStrain ? 8 : f === dConc ? 5 : 1200, zNa]])} />
-                {i === 0 && <text class="cx-chart-label" x={f.m.l + 3} y={f.sy(zNa) - 5}>neutral axis</text>}
+                <path class="cx-chart-neutral-axis" d={f.path([[f === dStrain ? -5 : f === dConc ? -25 : 0, zNa], [f === dStrain ? 8 : f === dConc ? 5 : 1200, zNa]])} />
+                {i === 0 && <text class="cx-chart-label" x={f.W - f.m.r - 2} y={f.sy(zNa) - 6} text-anchor="end">neutral axis</text>}
                 <line class="cx-chart-axis" x1={f.m.l} x2={f.m.l} y1={f.m.t} y2={f.m.t + f.ph} />
                 <text class="cx-chart-title" x="10" y={f.m.t + f.ph / 2} text-anchor="middle" transform={`rotate(-90 10 ${f.m.t + f.ph / 2})`}>z [mm]</text>
               </svg>
@@ -580,15 +589,16 @@ const strips = [125, 375, 625, 875].map((c) => ({ x: X0 + (c - 40) * k, y: Y0 + 
           <figcaption class="cx-figure-note">Grey band: stirrups; dashed: cover <i class="cx-sym">c</i><sub class="cx-sym-sub">nom</sub>; CFRP drawn thicker.</figcaption>
         </figure>
         <figure class="cx-figure">
-          <svg class="cx-drawing" viewBox="0 0 420 130" role="img" aria-label="Faces: bottom and sides exposed to fire, top ambient">
+          <svg class="cx-drawing" viewBox="0 0 420 130" role="img" aria-label="Faces: bottom exposed to fire, top ambient, sides adiabatic">
             <rect class="cx-draw-concrete" x={sec.x} y="15" width={sec.w} height={sec.h} />
             {bars.map((b) => <circle class="cx-draw-steel" cx={b.cx} cy={b.cy - 5} r={b.r} />)}
             <line class="cx-draw-face-ambient" x1={sec.x} x2={sec.x + sec.w} y1="15" y2="15" />
-            <path class="cx-draw-face-fire" fill="none" d={`M${sec.x},15V${15 + sec.h}H${sec.x + sec.w}V15`} />
+            <path class="cx-draw-face-adiabatic" fill="none" d={`M${sec.x},15V${15 + sec.h}M${sec.x + sec.w},15V${15 + sec.h}`} />
+            <line class="cx-draw-face-fire" x1={sec.x} x2={sec.x + sec.w} y1={15 + sec.h} y2={15 + sec.h} />
           </svg>
           <ul class="cx-legend">
             <li><span class="cx-swatch cx-swatch-thick" style="--series: var(--face-fire)"></span>exposed to fire</li>
-            <li><span class="cx-swatch cx-swatch-thick" style="--series: var(--face-ambient)"></span>ambient, 20 °C</li>
+            <li><span class="cx-swatch cx-swatch-thick cx-swatch-dashed" style="--series: var(--face-ambient)"></span>ambient, 20 °C</li>
             <li><span class="cx-swatch cx-swatch-thick" style="--series: var(--face-adiabatic)"></span>adiabatic</li>
           </ul>
         </figure>
@@ -645,7 +655,7 @@ const strips = [125, 375, 625, 875].map((c) => ({ x: X0 + (c - 40) * k, y: Y0 + 
           </ul>
           <span class="mx-2 h-6 border-l border-border" aria-hidden="true"></span>
           <button type="button" class="cx-button">Copy report</button>
-          <span class="cx-confirm" role="status">Copied</span>
+          <span role="status"><span class="cx-confirm">Copied</span></span>
         </div>
       </div>
     </section>
@@ -703,7 +713,7 @@ const strips = [125, 375, 625, 875].map((c) => ({ x: X0 + (c - 40) * k, y: Y0 + 
           <p class="text-xs text-muted-foreground">Type 30 into the height, then change the step.</p>
         </div>
         <div class="flex flex-col gap-2">
-          <p class="cx-h2">Results <button type="button" class="cx-button cx-button-primary cx-button-small ml-auto" data-demo-run>Run check</button></p>
+          <p class="cx-h2">Results <button type="button" class="cx-button cx-button-primary ml-auto" data-demo-run>Run check</button></p>
           <div data-demo-results>
             <div class="cx-reveal">
               <p class="cx-verdict">Section <span class="cx-status-pass">passes</span></p>
@@ -716,7 +726,7 @@ const strips = [125, 375, 625, 875].map((c) => ({ x: X0 + (c - 40) * k, y: Y0 + 
           </div>
           <p class="flex items-center gap-2">
             <button type="button" class="cx-button cx-button-small" data-demo-copy>Copy report</button>
-            <span data-demo-copied></span>
+            <span data-demo-copied role="status"></span>
           </p>
         </div>
       </div>
@@ -765,9 +775,9 @@ const strips = [125, 375, 625, 875].map((c) => ({ x: X0 + (c - 40) * k, y: Y0 + 
         <nav aria-label="Steps">
           <ol class="cx-steps">
             <li><a href="#example"><span class="cx-step-no">0</span> Start</a></li>
-            <li><a href="#example"><span class="cx-step-no">1</span><span class="cx-step-done" aria-label="complete">✓</span> Section</a></li>
-            <li><a href="#example" aria-current="step"><span class="cx-step-no">2</span><span class="cx-step-done" aria-label="complete">✓</span> CFRP</a></li>
-            <li><a href="#example"><span class="cx-step-no">3</span><span class="cx-step-error" aria-label="has errors">!</span> Materials</a></li>
+            <li><a href="#example"><span class="cx-step-no">1</span><span class="cx-step-done" aria-hidden="true">✓</span><span class="sr-only">complete</span> Section</a></li>
+            <li><a href="#example" aria-current="step"><span class="cx-step-no">2</span><span class="cx-step-done" aria-hidden="true">✓</span><span class="sr-only">complete</span> CFRP</a></li>
+            <li><a href="#example"><span class="cx-step-no">3</span><span class="cx-step-error" aria-hidden="true">!</span><span class="sr-only">has errors</span> Materials</a></li>
             <li><a href="#example"><span class="cx-step-no">4</span> Loads</a></li>
             <li><a href="#example"><span class="cx-step-no">5</span> Fire</a></li>
             <li><a href="#example"><span class="cx-step-no">6</span> Results</a></li>
@@ -782,7 +792,7 @@ const strips = [125, 375, 625, 875].map((c) => ({ x: X0 + (c - 40) * k, y: Y0 + 
               <div class="cx-form-row">
                 <span class="cx-label"><label for="e-bf">Strip width <i class="cx-sym">b<sub>f</sub></i></label>
                   <DemoHint id="e-bf-hint" label="About strip width">From the product sheet.</DemoHint></span>
-                <input id="e-bf" class="cx-input cx-input-number" value="80" /><span>mm</span>
+                <input id="e-bf" class="cx-input cx-input-number" value="80" aria-describedby="e-bf-hint" /><span>mm</span>
               </div>
               <div class="cx-form-row"><label for="e-tf">Strip thickness <i class="cx-sym">t<sub>f</sub></i></label><input id="e-tf" class="cx-input cx-input-number" value="1.2" /><span>mm</span></div>
             </div>
@@ -807,7 +817,7 @@ const strips = [125, 375, 625, 875].map((c) => ({ x: X0 + (c - 40) * k, y: Y0 + 
           </svg>
         </div>
         <div>
-          <p class="cx-h2">Results <button type="button" class="cx-button cx-button-primary cx-button-small ml-auto">Run check</button></p>
+          <p class="cx-h2">Results <button type="button" class="cx-button cx-button-primary ml-auto">Run check</button></p>
           <p class="cx-verdict mt-2">Section <span class="cx-status-pass">passes</span></p>
           <ul class="cx-summary mt-1">
             <li data-governing><span>Flexure <span class="cx-tag">governing</span></span><span>96 %</span><span class="cx-status-pass">passes</span></li>
@@ -895,8 +905,16 @@ const strips = [125, 375, 625, 875].map((c) => ({ x: X0 + (c - 40) * k, y: Y0 + 
     const copy = box.querySelector<HTMLButtonElement>('[data-demo-copy]')!;
     const copied = box.querySelector<HTMLElement>('[data-demo-copied]')!;
     copy.addEventListener('click', () => {
-      copied.innerHTML = '<span class="cx-confirm" role="status">Copied</span>';
+      copied.innerHTML = '<span class="cx-confirm">Copied</span>';
       setTimeout(() => (copied.innerHTML = ''), 2400);
+    });
+  }
+  // Demo only: a disclosure on a button.
+  for (const b of document.querySelectorAll<HTMLButtonElement>('[data-demo-toggle]')) {
+    b.addEventListener('click', () => {
+      const open = b.getAttribute('aria-expanded') !== 'true';
+      b.setAttribute('aria-expanded', String(open));
+      document.getElementById(b.getAttribute('aria-controls')!)!.hidden = !open;
     });
   }
   // Demo only: the time slider and its - and + buttons move together.

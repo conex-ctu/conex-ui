@@ -1,6 +1,8 @@
 ---
 // The "?" hint of the demo: a button that shows its popover on hover, focus or tap (popover="hint" with interestfor;
-// a click shows it too). An app may use its own tooltip; the classes are the shared part.
+// a click toggles it, so it can always be closed, also where "hint" falls back to a manual popover). The field's
+// input names the popover in aria-describedby, so a screen reader reads the hint with the field. An app may use its
+// own tooltip; the classes are the shared part.
 interface Props {
   id: string;
   /** What the button reveals, for screen readers ("About width b"). */
@@ -8,7 +10,7 @@ interface Props {
 }
 const { id, label } = Astro.props;
 // interestfor and popover="hint" are newer than Astro's HTML types: passed as plain attributes.
-const trigger: Record<string, string> = { interestfor: id, popovertarget: id, popovertargetaction: 'show' };
+const trigger: Record<string, string> = { interestfor: id, popovertarget: id };
 const hint: Record<string, string> = { popover: 'hint' };
 ---
 

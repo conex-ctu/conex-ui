@@ -44,7 +44,7 @@
   .cx-button-small {
     height: 1.75rem;
     padding-inline: 0.625rem;
-    font-size: var(--text-xs, 0.8125rem);
+    font-size: var(--text-xs, 0.75rem);
   }
   .cx-button:disabled,
   .cx-button[aria-disabled="true"] {
@@ -139,7 +139,7 @@
   .cx-disclosure-quiet > summary,
   .cx-disclosure-trigger.cx-disclosure-quiet {
     color: var(--muted-foreground);
-    font-size: var(--text-xs, 0.8125rem);
+    font-size: var(--text-xs, 0.75rem);
     line-height: 1rem;
   }
 
@@ -189,7 +189,7 @@
   .cx-field-message {
     margin-top: 0.25rem;
     color: var(--destructive);
-    font-size: var(--text-xs, 0.8125rem);
+    font-size: var(--text-xs, 0.75rem);
     line-height: 1rem;
   }
 
@@ -296,7 +296,7 @@
   }
   .cx-toolbar-label {
     color: var(--muted-foreground);
-    font-size: var(--text-xs, 0.8125rem);
+    font-size: var(--text-xs, 0.75rem);
   }
   .cx-button-icon {
     width: 2rem;
@@ -336,7 +336,7 @@
   .cx-figure-note {
     display: block;
     color: var(--muted-foreground);
-    font-size: var(--text-xs, 0.8125rem);
+    font-size: var(--text-xs, 0.75rem);
     font-weight: 400;
   }
   .cx-legend {
@@ -347,7 +347,7 @@
     margin: 0;
     padding: 0;
     list-style: none;
-    font-size: var(--text-xs, 0.8125rem);
+    font-size: var(--text-xs, 0.75rem);
   }
   .cx-legend > li {
     display: inline-flex;
@@ -594,7 +594,7 @@
   /* A value the user changed from the default, with the way back. */
   .cx-changed {
     color: var(--muted-foreground);
-    font-size: var(--text-xs, 0.8125rem);
+    font-size: var(--text-xs, 0.75rem);
     font-weight: 400;
     white-space: nowrap;
   }
@@ -621,7 +621,8 @@
     border: 0;
     background: none;
     color: var(--primary);
-    font-size: var(--text-xs, 0.8125rem);
+    /* a control, so the control size: at 12 px the "?" is too easy to miss */
+    font-size: var(--text-sm, 0.875rem);
     font-weight: 600;
     line-height: 1;
     vertical-align: baseline;
@@ -715,7 +716,7 @@
   }
   .cx-tag {
     color: var(--muted-foreground);
-    font-size: var(--text-xs, 0.8125rem);
+    font-size: var(--text-xs, 0.75rem);
     font-weight: 400;
   }
   /* The summary beside the work: one row per check (name and note, utilisation, status); the governing one shaded. */
@@ -767,7 +768,7 @@
   .cx-cell-note {
     display: block;
     color: var(--muted-foreground);
-    font-size: var(--text-xs, 0.8125rem);
+    font-size: var(--text-xs, 0.75rem);
   }
   /* Name - value - unit lists (anchorage values); the small one for version details. */
   .cx-values {
@@ -800,7 +801,7 @@
     column-gap: 1.5rem;
     row-gap: 0.125rem;
     margin: 0;
-    font-size: var(--text-xs, 0.8125rem);
+    font-size: var(--text-xs, 0.75rem);
   }
   .cx-values-small dt {
     color: var(--muted-foreground);
@@ -867,7 +868,7 @@
   }
   .cx-calc-ref {
     color: var(--muted-foreground);
-    font-size: var(--text-xs, 0.8125rem);
+    font-size: var(--text-xs, 0.75rem);
     white-space: nowrap;
   }
 
@@ -955,7 +956,7 @@
     display: grid;
     gap: 0.25rem;
     max-width: 20rem;
-    font-size: var(--text-xs, 0.8125rem);
+    font-size: var(--text-xs, 0.75rem);
   }
   .cx-colorbar::before {
     content: "";
@@ -1024,7 +1025,7 @@
   /* A short confirmation next to the action (Copied). */
   .cx-confirm {
     color: var(--success);
-    font-size: var(--text-xs, 0.8125rem);
+    font-size: var(--text-xs, 0.75rem);
   }
   /* A file input dressed as a button: <label class="cx-button"><input type="file" class="sr-only">Open...</label> */
   .cx-button:has(> input:focus-visible) {

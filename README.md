@@ -137,7 +137,8 @@ Plain CSS classes, prefix `cx-`, in the components layer: a Tailwind utility on 
 | `cx-toolbar`, `cx-toolbar-group`, `cx-toolbar-label`, `cx-range`, `cx-readout`, `cx-button-icon` | The flat bar of settings over a chart or a map. Many time steps: the slider with − and + (`cx-button-icon`) and the value at the right; a few fixed times: `cx-switch`. |
 | `cx-figure`, `cx-figure-note`, `cx-legend`, `cx-swatch`, `cx-swatch-dashed`, `cx-chart`, `cx-chart-*` | Charts: a title and what it shows, a legend for two series or more, the SVG plot (`cx-chart-plot`, `-grid`, `-axis`, `-tick`, `-title`, `-line`, `-ref`, `-marker`, `-label`, `-crosshair`, `-tooltip`), the data under it in a quiet disclosure. Every chart has the legend and the data, because some series differ by colour only. A series takes its colour from `--series` (a style property on the element). Labels go last in the SVG, clear of the lines. |
 
-Text and controls are 14 px (`text-sm`); small text (`text-xs`: hints, notes, tags, captions) is 13 px on the site and in every app (the maintainer, 2026-12-19).
+Text and controls are 14 px (`text-sm`); small text (`text-xs`: hints, notes, tags, captions) is Tailwind's 12 px on the site and in every app (the maintainer,
+2026-12-19, after trying 13 px).
 
 Motion answers what the user does (the maintainer, 2026-12-19: the apps should feel light and responsive): buttons give
 under the press, the underline of a view switch or step tab grows under the chosen one, disclosures slide open, hints,

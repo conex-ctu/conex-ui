@@ -186,6 +186,55 @@
     background-color: var(--muted);
     color: var(--muted-foreground);
   }
+  .cx-input:hover:not(:disabled, [readonly], [aria-invalid="true"]) {
+    border-color: color-mix(in oklab, var(--input) 65%, var(--foreground));
+  }
+  /* A text area: the same box, as tall as its content needs; numbers line up in columns. */
+  textarea.cx-input {
+    height: auto;
+    min-height: 5rem;
+    padding-block: 0.375rem;
+    line-height: 1.25rem;
+    font-variant-numeric: tabular-nums;
+    resize: vertical;
+  }
+  /* A dropdown: <span class="cx-select"><select class="cx-input">. The same box as the other inputs, with the icon
+     set's chevron (Lucide chevron-down); the list of choices stays the system's own. */
+  .cx-select {
+    position: relative;
+    display: grid;
+    min-width: 0;
+  }
+  .cx-select > select {
+    appearance: none;
+    width: 100%;
+    padding-right: 1.75rem;
+    text-overflow: ellipsis;
+    cursor: pointer;
+  }
+  .cx-select::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: 0.5rem;
+    width: 1rem;
+    height: 1rem;
+    translate: 0 -50%;
+    background-color: var(--muted-foreground);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    pointer-events: none;
+  }
+  .cx-select:has(> select:disabled)::after {
+    opacity: 0.5;
+  }
+  /* Inputs in a table (one row per layer or per load case): the same box, as wide as the column. */
+  .cx-table td:has(> :is(.cx-input, .cx-select)) {
+    padding-block: 0.25rem;
+  }
+  .cx-table td > :is(.cx-input, .cx-select) {
+    width: 100%;
+  }
   .cx-field-message {
     margin-top: 0.25rem;
     color: var(--destructive);
@@ -584,12 +633,119 @@
     font-size: var(--text-sm, 0.875rem);
     cursor: pointer;
   }
+  /* The box has the inputs' border and corners; ticked, it is filled blue with a white check (Lucide check). */
   .cx-check > input {
+    appearance: none;
+    display: inline-grid;
+    flex: none;
+    place-content: center;
     width: 1rem;
     height: 1rem;
     margin: 0;
-    accent-color: var(--primary);
+    border: 1px solid var(--input);
+    border-radius: var(--control-radius);
+    background-color: var(--background);
     cursor: pointer;
+  }
+  .cx-check > input::before {
+    content: "";
+    width: 0.75rem;
+    height: 0.75rem;
+    background-color: var(--primary-foreground);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    scale: 0;
+  }
+  .cx-check:hover > input:not(:checked, :disabled) {
+    border-color: color-mix(in oklab, var(--input) 65%, var(--foreground));
+  }
+  .cx-check > input:checked {
+    border-color: var(--primary);
+    background-color: var(--primary);
+  }
+  .cx-check > input:checked::before {
+    scale: 1;
+  }
+  .cx-check:has(> input:disabled) {
+    color: var(--muted-foreground);
+    cursor: not-allowed;
+  }
+  .cx-check > input:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  @media (forced-colors: active) {
+    .cx-check > input {
+      appearance: auto;
+    }
+  }
+  /* Several on/off choices in a row ("what to check"). */
+  .cx-checks {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1.5rem;
+  }
+  /* A choice of two or three values ("Rectangle | T-section"): one box like an input, the chosen part filled blue.
+     Radios inside labels (<label><input type="radio"> Text</label>), or buttons with aria-pressed, aria-checked or
+     data-state="on". For views of the same thing use the view switch instead. */
+  .cx-segmented {
+    display: inline-flex;
+    justify-self: start;
+    align-self: start;
+    width: fit-content;
+    max-width: 100%;
+    height: 2rem;
+    border: 1px solid var(--input);
+    border-radius: var(--control-radius);
+    overflow: clip;
+    background-color: var(--background);
+    font-size: var(--text-sm, 0.875rem);
+    line-height: 1.25rem;
+  }
+  .cx-segmented > * {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    padding-inline: 0.75rem;
+    border: 0;
+    background: none;
+    color: var(--foreground);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .cx-segmented > * + * {
+    border-left: 1px solid var(--input);
+  }
+  .cx-segmented > :hover {
+    background-color: var(--muted);
+  }
+  .cx-segmented > :is([aria-pressed="true"], [aria-checked="true"], [data-state="on"], :has(> input:checked)) {
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+  }
+  .cx-segmented > * > input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+  }
+  .cx-segmented > :is(:focus-visible, :has(> input:focus-visible)) {
+    outline: 2px solid var(--ring);
+    outline-offset: -3px;
+  }
+  .cx-segmented > :is([aria-pressed="true"], [aria-checked="true"], [data-state="on"], :has(> input:checked)):is(
+      :focus-visible,
+      :has(> input:focus-visible)
+    ) {
+    outline-color: var(--primary-foreground);
+  }
+  @media (forced-colors: active) {
+    .cx-segmented > :is([aria-pressed="true"], [aria-checked="true"], [data-state="on"], :has(> input:checked)) {
+      background-color: Highlight;
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
   }
   /* A value the user changed from the default, with the way back. */
   .cx-changed {
@@ -1171,6 +1327,15 @@
     border-right-color: transparent;
     border-radius: 50%;
     animation: cx-spin 700ms linear infinite;
+  }
+  .cx-check > input,
+  .cx-segmented > * {
+    transition-property: background-color, border-color, color;
+    transition-duration: 120ms;
+    transition-timing-function: var(--ease-out-soft, ease-out);
+  }
+  .cx-check > input::before {
+    transition: scale 120ms var(--ease-out-soft, ease-out);
   }
   .cx-input {
     transition: border-color var(--default-transition-duration, 150ms) var(--ease-out-soft, ease-out),

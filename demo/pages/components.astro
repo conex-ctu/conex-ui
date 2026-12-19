@@ -211,7 +211,19 @@ const strips = [125, 375, 625, 875].map((c) => ({ x: X0 + (c - 40) * k, y: Y0 + 
         changed from the default is marked, with the way back. Inside “Advanced” the group is indented.
       </p>
       <div class="cx-form mt-4 max-w-2xl">
-        <label class="cx-check"><input type="checkbox" checked /> The section is strengthened in flexure</label>
+        <p class="cx-h4">What to check</p>
+        <div class="cx-checks">
+          <label class="cx-check"><input type="checkbox" checked /> Flexure</label>
+          <label class="cx-check"><input type="checkbox" checked /> Shear</label>
+          <label class="cx-check"><input type="checkbox" checked /> Accidental loss of CFRP</label>
+          <label class="cx-check"><input type="checkbox" checked /> SLS</label>
+          <label class="cx-check"><input type="checkbox" /> Fire</label>
+        </div>
+        <p class="cx-h4 mt-4">Section</p>
+        <div class="cx-segmented mt-2 mb-1" role="radiogroup" aria-label="Section shape">
+          <label><input type="radio" name="d-shape" checked /> Rectangle</label>
+          <label><input type="radio" name="d-shape" /> T-section (flange at the top)</label>
+        </div>
         <div class="cx-form-row">
           <span class="cx-label"
             ><label for="d-b">Width <i class="cx-sym">b</i></label>
@@ -231,9 +243,11 @@ const strips = [125, 375, 625, 875].map((c) => ({ x: X0 + (c - 40) * k, y: Y0 + 
         </div>
         <div class="cx-form-row">
           <label for="d-kind">Member</label>
-          <select id="d-kind" class="cx-input"><option>beam</option><option>slab</option></select>
+          <span class="cx-select"><select id="d-kind" class="cx-input"><option>beam</option><option>slab strip</option></select></span>
           <span></span>
         </div>
+        <label class="cx-check"><input type="checkbox" checked /> The section is strengthened in flexure</label>
+        <label class="cx-check"><input type="checkbox" /> The section has stirrups</label>
         <div class="cx-form-row">
           <span class="cx-label"
             ><label for="d-l">Thermal conductivity <i class="cx-sym">λ</i></label>
@@ -251,6 +265,13 @@ const strips = [125, 375, 625, 875].map((c) => ({ x: X0 + (c - 40) * k, y: Y0 + 
           <input id="d-g" class="cx-input cx-input-number" value="1.5" readonly aria-describedby="d-g-hint" />
           <span></span>
         </div>
+        <div class="cx-form-row">
+          <label for="d-steel">Steel grade</label>
+          <span class="cx-select"
+            ><select id="d-steel" class="cx-input"><option>B500B</option><option>B500A</option><option>own values</option></select></span
+          >
+          <span></span>
+        </div>
         <details class="cx-disclosure mt-2" open>
           <summary>Advanced: available anchorage length <span class="cx-changed">1 changed</span></summary>
           <div class="cx-indent cx-form mt-1">
@@ -262,6 +283,42 @@ const strips = [125, 375, 625, 875].map((c) => ({ x: X0 + (c - 40) * k, y: Y0 + 
             </div>
           </div>
         </details>
+      </div>
+      <p class="cx-h4 mt-6">Inputs in a table</p>
+      <div class="cx-table-wrap mt-1 max-w-2xl">
+        <table class="cx-table">
+          <thead>
+            <tr>
+              <th scope="col" class="w-8">Layer</th>
+              <th scope="col" data-num>Bars</th>
+              <th scope="col" data-num>Ø [mm]</th>
+              <th scope="col">Position</th>
+              <th scope="col" data-num><i class="cx-sym">z</i> [mm]</th>
+              <th scope="col" data-num>Axis from side [mm]</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td><input class="cx-input cx-input-number" aria-label="Bars, layer 1" inputmode="numeric" value="10" /></td>
+              <td><input class="cx-input cx-input-number" aria-label="Diameter, layer 1" inputmode="decimal" value="16" /></td>
+              <td>
+                <span class="cx-select"
+                  ><select class="cx-input" aria-label="Position, layer 1"><option>enter z</option><option>at the bottom</option></select></span
+                >
+              </td>
+              <td><input class="cx-input cx-input-number" aria-label="z, layer 1" inputmode="decimal" value="58" /></td>
+              <td><input class="cx-input cx-input-number" aria-label="Axis from side, layer 1" inputmode="decimal" value="50" /></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="mt-6 max-w-2xl text-sm">
+        <label for="d-gas" class="cx-h4 block">Temperature–time table</label>
+        <textarea id="d-gas" class="cx-input mt-2 w-full" rows="4" spellcheck="false">0; 20
+5; 576
+10; 678</textarea
+        >
       </div>
     </section>
 

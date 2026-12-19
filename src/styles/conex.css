@@ -50,6 +50,8 @@
   --color-chart-heat-3: var(--chart-heat-3);
   --color-chart-heat-4: var(--chart-heat-4);
   --color-chart-heat-5: var(--chart-heat-5);
+  /* The formula face (font-math). */
+  --font-math: var(--math-font);
 }
 
 @theme {
@@ -106,6 +108,23 @@
   --chart-heat-3: #ae4900;
   --chart-heat-4: #942100;
   --chart-heat-5: #780000;
+  /* Formulas: the face for symbols (the app loads STIX Two Text). */
+  --math-font: "STIX Two Text", "Cambria Math", "Noto Serif", Georgia, serif;
+  /* Technical drawings: concrete, its outline, hidden lines (cover), the stirrup band, reinforcement, CFRP; the faces
+     of a thermal analysis: exposed to fire, ambient, adiabatic. */
+  --draw-concrete: oklch(0.97 0.003 286);
+  --draw-line: oklch(0.35 0.006 286);
+  --draw-hidden: oklch(0.6 0.006 286);
+  --draw-band: oklch(0.21 0.006 286 / 0.12);
+  --draw-steel: oklch(0.35 0.006 286);
+  --draw-cfrp: oklch(0.21 0.006 286);
+  --face-fire: oklch(0.55 0.2 27);
+  --face-ambient: oklch(0.55 0.15 255);
+  --face-adiabatic: oklch(0.35 0.006 286);
+  /* Field maps (the same in light and dark: they are data): temperature light (cold) to dark (hot); stress blue
+     (compression) - grey (0) - red (tension). Sampled from the calculator's OKLCH ramps. */
+  --colormap-temperature: linear-gradient(to right, oklch(0.97 0.02 85), oklch(0.81 0.08 68), oklch(0.65 0.14 57), oklch(0.48 0.17 45), oklch(0.32 0.17 28));
+  --colormap-stress: linear-gradient(to right, oklch(0.4 0.16 255), oklch(0.68 0.08 255), oklch(0.95 0.005 255), oklch(0.7 0.09 25), oklch(0.45 0.18 25));
 }
 
 /* Dark values: used when the user or the system asks for dark. The second
@@ -137,6 +156,15 @@
   --chart-heat-3: #df8448;
   --chart-heat-4: #f8a464;
   --chart-heat-5: #ffc582;
+  --draw-concrete: oklch(0.26 0.006 286);
+  --draw-line: oklch(0.8 0.005 286);
+  --draw-hidden: oklch(0.6 0.006 286);
+  --draw-band: oklch(0.96 0 0 / 0.14);
+  --draw-steel: oklch(0.85 0.005 286);
+  --draw-cfrp: oklch(0.96 0 0);
+  --face-fire: oklch(0.65 0.19 25);
+  --face-ambient: oklch(0.7 0.12 250);
+  --face-adiabatic: oklch(0.8 0.005 286);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -167,6 +195,15 @@
     --chart-heat-3: #df8448;
     --chart-heat-4: #f8a464;
     --chart-heat-5: #ffc582;
+    --draw-concrete: oklch(0.26 0.006 286);
+    --draw-line: oklch(0.8 0.005 286);
+    --draw-hidden: oklch(0.6 0.006 286);
+    --draw-band: oklch(0.96 0 0 / 0.14);
+    --draw-steel: oklch(0.85 0.005 286);
+    --draw-cfrp: oklch(0.96 0 0);
+    --face-fire: oklch(0.65 0.19 25);
+    --face-ambient: oklch(0.7 0.12 250);
+    --face-adiabatic: oklch(0.8 0.005 286);
   }
 }
 

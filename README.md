@@ -116,8 +116,24 @@ Plain CSS classes, prefix `cx-`, in the components layer: a Tailwind utility on 
 | `cx-switch` | Several views of the same thing; the chosen item has `aria-pressed="true"`, `aria-selected="true"`, `aria-current` or `data-state="on"` and is underlined. Not for actions or filters that add up. |
 | `cx-disclosure` (on `<details>`), `cx-disclosure-trigger` (on a button with `aria-expanded`), `cx-disclosure-quiet` | Hides what most people need not see: more inputs, the calculation steps. Quiet (grey, smaller) for the data under a chart. |
 | `cx-notice`, `cx-notice-info`, `cx-notice-warning`, `cx-notice-error` | A bar on the left and small text; the colour says how serious it is. No filled boxes. |
-| `cx-input`, `cx-input-number`, `cx-field-message`, `cx-field-hint` | Inputs and selects: one per line, the unit after it, the message right under the input (`aria-invalid="true"` turns the border red). Read-only or disabled: grey. |
-| `cx-table` | Tables of values: one row height; `data-num` on a cell right-aligns its number. |
+| `cx-input`, `cx-input-number`, `cx-field-message` | Inputs and selects: the message about a wrong value right under the input (`aria-invalid="true"` turns the border red). Read-only or disabled: grey. |
+| `cx-form`, `cx-form-row`, `cx-label`, `cx-check`, `cx-changed`, `cx-indent` | One input per line: label, input, unit, a line under each row; checkboxes; a value changed from the default marked, with the way back; the indented group inside "Advanced". |
+| `cx-hint`, `cx-hint-popover` | **Every hint sits behind a "?" next to the label, never as text under the field** (the maintainer, 2026-12-19). The app supplies the behaviour: `popover="hint"` with `interestfor` and `popovertarget`, or its own tooltip. |
+| `cx-table`, `cx-table-wrap` | Tables of values: one row height; `data-num` right-aligns a number, `data-no` is the row number, `data-shade` shades a column (the state before strengthening), `cx-cell-note` a grey note under a name. A table wider than the screen goes in `cx-table-wrap`. |
+| `cx-app`, `cx-app-sidebar`, `cx-app-title`, `cx-app-subtitle`, `cx-sections` | An app page: the title and a line under it, the work column and a sidebar that stays in view (below 64rem it goes under). |
+| `cx-steps`, `cx-step-no`, `cx-step-done`, `cx-step-error`, `cx-step-nav` | The step tabs: number, a check mark once complete (or "!"), the current one (`aria-current="step"`) underlined; back and continue at the bottom. |
+| `cx-verdict`, `cx-status-pass`, `-fail`, `-warn`, `-none`, `cx-tag` | The verdict in words ("Section passes"), status words in their colour, small grey tags (governing, J.8.1). |
+| `cx-summary` | The results beside the work: one row per check (name and tag, utilisation, status); `data-governing` shades a row. |
+| `cx-values`, `cx-values-small` | Name, value, unit lists (`<dl>` with a `<div>` per row); the small one for version details. |
+| `cx-error-list` | The input errors after a check: a red bar, one line each, a link to the field. |
+| `cx-sym`, `cx-sym-sub`, `cx-calc`, `cx-calc-stage`, `cx-calc-line`, `cx-calc-ref` | Symbols: the letter in italics, the subscript upright, in the formula face (`--math-font`; the app loads STIX Two Text). The calculation steps: no bold, every "=" holds, the clause at the right. |
+| `cx-chart-area`, `cx-chart-axisline`, `cx-chart-row` | Section diagrams: filled where a quantity spreads over the section, the neutral axis dash-dotted, narrow charts side by side. |
+| `cx-drawing`, `cx-draw-*`, `cx-swatch-thick` | Technical drawings: concrete, cover, stirrup band, steel, CFRP, dimensions; faces exposed to fire, ambient, adiabatic. |
+| `cx-colorbar` | The colour bar under a field map; `--colormap: var(--colormap-temperature)` or `var(--colormap-stress)`. |
+| `cx-progress`, `cx-stale`, `cx-empty`, `cx-confirm` | While it calculates: a native `<progress>` (no value: waiting), results greyed while out of date, the text before the first result, a short "Copied". |
+| `cx-menu`, `cx-dialog`, `cx-dialog-title`, `cx-dialog-actions` | A popover menu under its button (examples); a native `<dialog>` opened with `showModal()`, only when the user must decide before going on. A file input goes inside a `<label class="cx-button">` with `sr-only`. |
+| `cx-prose`, `cx-references` | Guides and text pages: a readable width, headings with a line under them, lists, figures, numbered references. |
+| `cx-print-only`, `cx-no-print` | Printouts are light, without the controls (steps, tool bars, hints); headings stay with what follows, rows and figures do not break. |
 | `cx-toolbar`, `cx-toolbar-group`, `cx-toolbar-label`, `cx-range`, `cx-readout`, `cx-button-icon` | The flat bar of settings over a chart or a map. Many time steps: the slider with − and + (`cx-button-icon`) and the value at the right; a few fixed times: `cx-switch`. |
 | `cx-figure`, `cx-figure-note`, `cx-legend`, `cx-swatch`, `cx-chart`, `cx-chart-*` | Charts: a title and what it shows, a legend for two series or more, the SVG plot (`cx-chart-plot`, `-grid`, `-axis`, `-tick`, `-title`, `-line`, `-ref`, `-marker`, `-label`, `-crosshair`, `-tooltip`), the data under it in a quiet disclosure. A series takes its colour from `--series`. |
 
@@ -128,6 +144,10 @@ Status colours as Tailwind colours: `text-success` (passed), `text-warning-foreg
 Chart colours: `--chart-1` to `--chart-3` for different things (blue, orange, green; validated for colour-blind
 readers in light and dark), `--chart-heat-1` to `--chart-heat-5` for one quantity at several times (early faint,
 late strong), and `--chart-surface`, `--chart-grid`, `--chart-axis` for the plot.
+
+Drawings and maps: `--draw-concrete`, `--draw-line`, `--draw-hidden`, `--draw-band`, `--draw-steel`, `--draw-cfrp`;
+`--face-fire`, `--face-ambient`, `--face-adiabatic`; `--colormap-temperature` and `--colormap-stress` (gradients, the
+same in light and dark). Formulas: `--math-font` (Tailwind `font-math`).
 
 ## Changing the header or footer
 

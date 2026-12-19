@@ -1,5 +1,6 @@
 ---
-// The shared controls (src/styles/components.css) with the rule for each, and a step of an app built from them.
+// The shared controls (src/styles/components.css) with the rule for each, and a page of an app built from them.
+import DemoHint from '../components/DemoHint.astro';
 import Demo from '../layouts/Demo.astro';
 
 const colours = [
@@ -44,6 +45,30 @@ const times = [
   colour: `var(--chart-heat-${i + 1})`,
   pts: ticks(0, 150, 5).map((z) => [20 + (c.Ts - 20) * Math.exp(-z / c.d), z] as Pt),
 }));
+// Section diagrams at the resistance (strain, concrete stress, steel and CFRP), height z = 0..250 mm.
+const zNa = 169.6;
+const dg = (xd: Pt) => frame(200, 230, { l: 34, r: 12, t: 10, b: 36 }, xd, [0, 250]);
+const dStrain = dg([-5, 8]);
+const strainArea: Pt[] = [[0, 0], [6.38, 0], [-3.5, 250], [0, 250]];
+const dConc = dg([-25, 5]);
+const concArea: Pt[] = [
+  [0, zNa],
+  ...ticks(zNa, 250, (250 - zNa) / 20).map((z) => {
+    const e = (3.5 * (z - zNa)) / (250 - zNa);
+    return [-(e < 2 ? 19.83 * (1 - (1 - e / 2) ** 2) : 19.83), z] as Pt;
+  }),
+  [0, 250],
+];
+const dSteel = dg([0, 1200]);
+
+// Section drawing: 1000 x 250 mm at 0.36 px/mm; cover 30 mm, stirrups 8 mm, 10 bars of 16 mm, 4 strips 80 mm wide.
+const k = 0.36;
+const X0 = 40;
+const Y0 = 20;
+const sec = { x: X0, y: Y0, w: 1000 * k, h: 250 * k };
+const inset = (mm: number) => `M${X0 + mm * k},${Y0 + mm * k}h${(1000 - 2 * mm) * k}v${(250 - 2 * mm) * k}h${-(1000 - 2 * mm) * k}z`;
+const bars = ticks(46, 954, (954 - 46) / 9).map((mm) => ({ cx: X0 + mm * k, cy: Y0 + (250 - 46) * k, r: 8 * k }));
+const strips = [125, 375, 625, 875].map((c) => ({ x: X0 + (c - 40) * k, y: Y0 + 250 * k, w: 80 * k }));
 ---
 
 <Demo title="Components">
@@ -176,27 +201,59 @@ const times = [
     <section class="mt-10" aria-labelledby="fields">
       <h2 id="fields" class="text-lg font-semibold">Form fields</h2>
       <p class="mt-1 text-sm text-muted-foreground">
-        One input per line, the unit after it, a message right under the input. Grey when the app fills it in.
+        One input per line: the label, the input, the unit, a line under each row. Every hint sits behind the “?” next
+        to the label, never as text under the field; under the input only the message about a wrong value. A value
+        changed from the default is marked, with the way back. Inside “Advanced” the group is indented.
       </p>
-      <div class="mt-4 grid max-w-xl grid-cols-[1fr_10rem_3rem] items-start gap-x-2 gap-y-3 text-sm">
-        <label for="d-b" class="pt-1.5">Width <i>b</i></label>
-        <input id="d-b" class="cx-input cx-input-number" inputmode="decimal" value="1000" />
-        <span class="pt-1.5 text-muted-foreground">mm</span>
-
-        <label for="d-h" class="pt-1.5">Height <i>h</i></label>
-        <div>
-          <input id="d-h" class="cx-input cx-input-number w-full" inputmode="decimal" value="30" aria-invalid="true" aria-describedby="d-h-msg" />
+      <div class="cx-form mt-4 max-w-2xl">
+        <label class="cx-check"><input type="checkbox" checked /> The section is strengthened in flexure</label>
+        <div class="cx-form-row">
+          <span class="cx-label"
+            ><label for="d-b">Width <i class="cx-sym">b</i></label>
+            <DemoHint id="d-b-hint" label="About width b">The whole width of the section; for a slab, the strip you check, usually 1000 mm.</DemoHint></span
+          >
+          <input id="d-b" class="cx-input cx-input-number" inputmode="decimal" value="1000" />
+          <span>mm</span>
+        </div>
+        <div class="cx-form-row">
+          <span class="cx-label"
+            ><label for="d-h">Height <i class="cx-sym">h</i></label>
+            <DemoHint id="d-h-hint" label="About height h">The overall height, slab included.</DemoHint></span
+          >
+          <input id="d-h" class="cx-input cx-input-number" inputmode="decimal" value="30" aria-invalid="true" aria-describedby="d-h-msg" />
+          <span>mm</span>
           <p id="d-h-msg" class="cx-field-message">At least 100 mm.</p>
         </div>
-        <span class="pt-1.5 text-muted-foreground">mm</span>
-
-        <label for="d-kind" class="pt-1.5">Member</label>
-        <select id="d-kind" class="cx-input"><option>beam</option><option>slab</option></select>
-        <span></span>
-
-        <label for="d-g" class="pt-1.5">γ<sub>C</sub></label>
-        <input id="d-g" class="cx-input cx-input-number" value="1.5" readonly />
-        <span></span>
+        <div class="cx-form-row">
+          <label for="d-kind">Member</label>
+          <select id="d-kind" class="cx-input"><option>beam</option><option>slab</option></select>
+          <span></span>
+        </div>
+        <div class="cx-form-row">
+          <span class="cx-label"
+            ><label for="d-l">Thermal conductivity <i class="cx-sym">λ</i></label>
+            <span class="cx-changed">entered</span>
+            <button type="button" class="cx-link text-xs">default</button></span
+          >
+          <input id="d-l" class="cx-input cx-input-number" inputmode="decimal" value="0.5" />
+          <span>W/(m·K)</span>
+        </div>
+        <div class="cx-form-row">
+          <label for="d-g">Partial factor <i class="cx-sym">γ<sub>C</sub></i></label>
+          <input id="d-g" class="cx-input cx-input-number" value="1.5" readonly />
+          <span></span>
+        </div>
+        <details class="cx-disclosure mt-2" open>
+          <summary>Advanced: available anchorage length <span class="cx-changed">1 changed</span></summary>
+          <div class="cx-indent cx-form mt-1">
+            <p class="cx-h4 mt-1">Strip</p>
+            <div class="cx-form-row">
+              <label for="d-lbf">Available anchorage length <i class="cx-sym">l<sub>bf</sub></i></label>
+              <input id="d-lbf" class="cx-input cx-input-number" value="89" />
+              <span>mm</span>
+            </div>
+          </div>
+        </details>
       </div>
     </section>
 
@@ -213,6 +270,101 @@ const times = [
           <tr><td>Fire, 30 min</td><td data-num>60 kNm</td><td data-num>176.4 kNm</td><td data-num>34 %</td><td data-num class="text-success">passes</td></tr>
         </tbody>
       </table>
+    </section>
+
+    <section class="mt-10" aria-labelledby="results">
+      <h2 id="results" class="text-lg font-semibold">Results</h2>
+      <p class="mt-1 text-sm text-muted-foreground">
+        The verdict in words, its status in colour; the summary beside the work with the governing check shaded; the
+        overview table with numbered rows and the state before strengthening shaded; name, value and unit in lists.
+      </p>
+      <div class="mt-4 flex flex-col gap-6">
+        <div>
+          <p class="cx-verdict">Section <span class="cx-status-pass">passes</span></p>
+          <p class="text-sm">Governing: flexure, utilisation 96 %.</p>
+          <p class="mt-2 flex flex-wrap gap-x-5 text-sm">
+            <span class="cx-status-pass">passes</span>
+            <span class="cx-status-fail">fails</span>
+            <span class="cx-status-warn">indicative</span>
+            <span class="cx-status-none">not checked</span>
+            <span class="cx-tag">governing</span>
+          </p>
+        </div>
+        <ul class="cx-summary max-w-sm">
+          <li data-governing><span>Flexure <span class="cx-tag">governing</span></span><span>96 %</span><span class="cx-status-pass">passes</span></li>
+          <li><span>Validity <span class="cx-tag">unverified limits: 2</span></span><span></span><span class="cx-status-pass">passes</span></li>
+          <li><span>Shear</span><span>0 %</span><span class="cx-status-pass">passes</span></li>
+          <li><span>SLS stresses</span><span></span><span class="cx-status-none">not checked</span></li>
+          <li><span>Fire <span class="cx-tag">section without CFRP</span></span><span>34 %</span><span class="cx-status-pass">passes</span></li>
+        </ul>
+        <div class="cx-table-wrap">
+        <table class="cx-table">
+          <thead>
+            <tr><th data-no></th><th>Check</th><th data-num>Effect</th><th data-num>Resistance</th><th data-num data-shade>Before</th><th data-num>Utilisation</th><th data-num>Result</th></tr>
+          </thead>
+          <tbody>
+            <tr><td data-no>1</td><td>Flexure <span class="cx-tag">J.8.1 · governing</span></td><td data-num><i class="cx-sym">M</i><sub class="cx-sym-sub">Ed</sub> = 220 kNm</td><td data-num><i class="cx-sym">M</i><sub class="cx-sym-sub">Rd</sub> = 229.1 kNm</td><td data-num data-shade>148.6 %</td><td data-num>96 %</td><td data-num class="cx-status-pass">passes</td></tr>
+            <tr><td data-no>2</td><td>Validity <span class="cx-cell-note">unverified limits: 2</span></td><td data-num></td><td data-num></td><td data-num data-shade>–</td><td data-num></td><td data-num class="cx-status-pass">passes</td></tr>
+            <tr><td data-no>3</td><td>SLS stresses <span class="cx-tag">J.9</span></td><td data-num></td><td data-num></td><td data-num data-shade>–</td><td data-num></td><td data-num class="cx-status-none">not checked</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="grid items-start gap-8 sm:grid-cols-2">
+          <dl class="cx-values">
+            <div><dt>Design bond strength <i class="cx-sym">f<sub>bfRd</sub></i></dt><dd>110.4</dd><dd>MPa</dd></div>
+            <div><dt>Anchorage resistance <i class="cx-sym">F<sub>bfRd</sub></i></dt><dd>10.6</dd><dd>kN</dd></div>
+            <div><dt>Max. anchorage length <i class="cx-sym">l<sub>bf,max</sub></i></dt><dd>210.9</dd><dd>mm</dd></div>
+            <div><dt>Partial factor <i class="cx-sym">γ<sub>BA</sub></i></dt><dd>1.5</dd><dd></dd></div>
+          </dl>
+          <div>
+            <p class="cx-h4">Calculation version</p>
+            <dl class="cx-values-small mt-1">
+              <dt>API</dt><dd>0.1.0</dd>
+              <dt>Thermal solver (isothermsss)</dt><dd>1.3.0</dd>
+              <dt>Web app (git)</dt><dd>58a6ca8</dd>
+              <dt>Standards</dt><dd>EN 1992-1-1:2023, Annex J – checked against ČSN</dd>
+            </dl>
+          </div>
+        </div>
+        <div class="cx-error-list max-w-xl">
+          <p>2 inputs need fixing before the check can run</p>
+          <ul>
+            <li><a class="cx-link" href="#fields">1 Section → Height <i class="cx-sym">h</i>: at least 100 mm.</a></li>
+            <li><a class="cx-link" href="#fields">3 Materials → Concrete class: choose one.</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="mt-10" aria-labelledby="formulas">
+      <h2 id="formulas" class="text-lg font-semibold">Formulas</h2>
+      <p class="mt-1 text-sm text-muted-foreground">
+        Symbols as the standards set them: the letter in italics, the subscript upright, in the formula face. In the
+        calculation steps no bold, every “=” holds, the clause at the right.
+      </p>
+      <p class="mt-4">
+        <i class="cx-sym">M</i><sub class="cx-sym-sub">Ed</sub> = 220 kNm ≤ <i class="cx-sym">M</i><sub class="cx-sym-sub">Rd</sub> =
+        229.1 kNm; before strengthening <i class="cx-sym">M</i><sub class="cx-sym-sub">Rd,0</sub> = 148 kNm.
+      </p>
+      <details class="cx-disclosure mt-2" open>
+        <summary>Calculation steps</summary>
+        <div class="cx-calc">
+          <p class="cx-calc-stage">CFRP design strain</p>
+          <p class="cx-calc-line">
+            <span><i class="cx-sym">ε</i><sub class="cx-sym-sub">fud</sub> = <i class="cx-sym">η</i><sub class="cx-sym-sub">f</sub> · <i class="cx-sym">ε</i><sub class="cx-sym-sub">fuk</sub> / <i class="cx-sym">γ</i><sub class="cx-sym-sub">f</sub> = 0.9 · 16.0 ‰ / 1.25 = 11.52 ‰</span>
+            <span class="cx-calc-ref">(J.2)</span>
+          </p>
+          <p class="cx-calc-stage">Resistance</p>
+          <p class="cx-calc-line">
+            <span><i class="cx-sym">x</i> = 80.38 mm, <i class="cx-sym">ε</i><sub class="cx-sym-sub">c</sub> = −3.5 ‰, <i class="cx-sym">ε</i><sub class="cx-sym-sub">f</sub> = 6.38 ‰ ≤ <i class="cx-sym">ε</i><sub class="cx-sym-sub">fud</sub> = 11.52 ‰</span>
+            <span class="cx-calc-ref">J.8.1(4)</span>
+          </p>
+          <p class="cx-calc-line">
+            <span><i class="cx-sym">M</i><sub class="cx-sym-sub">Rd</sub> = 229.1 kNm</span>
+            <span class="cx-calc-ref">8.1.2</span>
+          </p>
+        </div>
+      </details>
     </section>
 
     <section class="mt-10" aria-labelledby="time">
@@ -346,29 +498,276 @@ const times = [
       </div>
     </section>
 
-    <section class="mt-12 border-t border-foreground pt-6" aria-labelledby="example">
-      <h2 id="example" class="text-lg font-semibold">In an app: one step</h2>
-      <div class="mt-4 grid max-w-xl grid-cols-[1fr_10rem_3rem] items-center gap-x-2 gap-y-3 text-sm">
-        <label for="e-n">Number of strips</label>
-        <input id="e-n" class="cx-input cx-input-number" value="4" />
-        <span></span>
-        <label for="e-bf">Strip width <i>b</i><sub>f</sub></label>
-        <input id="e-bf" class="cx-input cx-input-number" value="80" />
-        <span class="text-muted-foreground">mm</span>
-        <label for="e-tf">Strip thickness <i>t</i><sub>f</sub></label>
-        <input id="e-tf" class="cx-input cx-input-number" value="1.2" />
-        <span class="text-muted-foreground">mm</span>
+    <section class="mt-10" aria-labelledby="diagrams">
+      <h2 id="diagrams" class="text-lg font-semibold">Section diagrams</h2>
+      <p class="mt-1 text-sm text-muted-foreground">
+        Narrow charts side by side, sharing the height: filled where a quantity spreads over the section, a line with a
+        dot where it sits in a bar or a strip, the neutral axis dash-dotted across all of them.
+      </p>
+      <div class="cx-chart-row mt-4">
+        {
+          [
+            { title: 'Strain ε [‰]', f: dStrain, xt: [-5, 0, 5] },
+            { title: 'Concrete stress σc [MPa]', f: dConc, xt: [-20, -10, 0] },
+            { title: 'Steel and CFRP σ [MPa]', f: dSteel, xt: [0, 500, 1000] },
+          ].map(({ title, f, xt }, i) => (
+            <figure class="cx-figure">
+              <figcaption class="text-xs">{title}</figcaption>
+              <svg class="cx-chart" viewBox={`0 0 ${f.W} ${f.H}`} role="img" aria-label={title}>
+                <rect class="cx-chart-plot" x={f.m.l} y={f.m.t} width={f.pw} height={f.ph} />
+                {[0, 100, 200].map((y) => (
+                  <>
+                    <line class="cx-chart-grid" x1={f.m.l} x2={f.m.l + f.pw} y1={f.sy(y)} y2={f.sy(y)} />
+                    <text class="cx-chart-tick" x={f.m.l - 5} y={f.sy(y) + 4} text-anchor="end">{y}</text>
+                  </>
+                ))}
+                {xt.map((x) => (
+                  <>
+                    <line class="cx-chart-grid" x1={f.sx(x)} x2={f.sx(x)} y1={f.m.t} y2={f.m.t + f.ph} />
+                    <text class="cx-chart-tick" x={f.sx(x)} y={f.m.t + f.ph + 14} text-anchor="middle">{x}</text>
+                  </>
+                ))}
+                {i === 0 && <path class="cx-chart-area" style="--series: var(--chart-1)" d={f.path(strainArea) + 'Z'} />}
+                {i === 1 && <path class="cx-chart-area" style="--series: var(--chart-1)" d={f.path(concArea) + 'Z'} />}
+                {i === 2 && (
+                  <>
+                    <path class="cx-chart-line" style="--series: var(--draw-steel)" d={f.path([[0, 46], [434.8, 46]])} />
+                    <circle class="cx-chart-marker" style="--series: var(--draw-steel)" cx={f.sx(434.8)} cy={f.sy(46)} r="3.5" />
+                    <text class="cx-chart-label" x={f.sx(434.8) + 6} y={f.sy(46) - 5}>σs = 434.8</text>
+                    <path class="cx-chart-line" style="--series: var(--chart-3)" d={f.path([[0, 2], [1085, 2]])} />
+                    <circle class="cx-chart-marker" style="--series: var(--chart-3)" cx={f.sx(1085)} cy={f.sy(2)} r="3.5" />
+                    <text class="cx-chart-label" x={f.sx(1085) - 4} y={f.sy(2) - 7} text-anchor="end">σf = 1085</text>
+                  </>
+                )}
+                {i === 0 && (
+                  <>
+                    <circle class="cx-chart-marker" style="--series: var(--chart-1)" cx={f.sx(-3.5)} cy={f.sy(250)} r="3.5" />
+                    <text class="cx-chart-label" x={f.sx(-3.5) + 6} y={f.sy(250) + 12}>εc = −3.5</text>
+                  </>
+                )}
+                <path class="cx-chart-axisline" d={f.path([[f === dStrain ? -5 : f === dConc ? -25 : 0, zNa], [f === dStrain ? 8 : f === dConc ? 5 : 1200, zNa]])} />
+                {i === 0 && <text class="cx-chart-label" x={f.m.l + 3} y={f.sy(zNa) - 5}>neutral axis</text>}
+                <line class="cx-chart-axis" x1={f.m.l} x2={f.m.l} y1={f.m.t} y2={f.m.t + f.ph} />
+                <text class="cx-chart-title" x="10" y={f.m.t + f.ph / 2} text-anchor="middle" transform={`rotate(-90 10 ${f.m.t + f.ph / 2})`}>z [mm]</text>
+              </svg>
+            </figure>
+          ))
+        }
       </div>
-      <details class="cx-disclosure mt-3">
-        <summary>Advanced: available anchorage length</summary>
-      </details>
-      <p class="cx-notice cx-notice-warning mt-3">The strip spacing is checked in step 6 against J.12.</p>
-      <div class="mt-6 flex items-center justify-between border-t border-foreground pt-4">
-        <a class="cx-link text-sm" href="#example">← Section</a>
-        <button type="button" class="cx-button cx-button-primary">Continue: Materials →</button>
+    </section>
+
+    <section class="mt-10" aria-labelledby="drawings">
+      <h2 id="drawings" class="text-lg font-semibold">Drawings</h2>
+      <p class="mt-1 text-sm text-muted-foreground">
+        The section in grey with a dark outline; the cover dashed, the stirrups as a band, bars and strips dark;
+        dimensions thin and grey. In a thermal analysis the faces in red (fire), blue (ambient) or dark (adiabatic),
+        with the legend under the drawing.
+      </p>
+      <div class="mt-4 grid items-start gap-8 sm:grid-cols-2">
+        <figure class="cx-figure">
+          <svg class="cx-drawing" viewBox="0 0 420 165" role="img" aria-label="Section 1000 by 250 mm with 10 bars and 4 strips">
+            <rect class="cx-draw-concrete" x={sec.x} y={sec.y} width={sec.w} height={sec.h} />
+            <path class="cx-draw-stirrups" fill-rule="evenodd" d={inset(30) + inset(38)} />
+            <path class="cx-draw-cover" d={inset(30)} />
+            {bars.map((b) => <circle class="cx-draw-steel" cx={b.cx} cy={b.cy} r={b.r} />)}
+            {strips.map((st) => <rect class="cx-draw-cfrp" x={st.x} y={st.y} width={st.w} height="3" />)}
+            <path class="cx-draw-dim" d={`M${sec.x},${sec.y + sec.h + 26}H${sec.x + sec.w}M${sec.x},${sec.y + sec.h + 8}v24M${sec.x + sec.w},${sec.y + sec.h + 8}v24`} />
+            <text x={sec.x + sec.w / 2} y={sec.y + sec.h + 42} text-anchor="middle">1000</text>
+            <path class="cx-draw-dim" d={`M${sec.x - 18},${sec.y}V${sec.y + sec.h}M${sec.x - 24},${sec.y}h20M${sec.x - 24},${sec.y + sec.h}h20`} />
+            <text x={sec.x - 24} y={sec.y + sec.h / 2} text-anchor="middle" transform={`rotate(-90 ${sec.x - 24} ${sec.y + sec.h / 2})`}>250</text>
+          </svg>
+          <figcaption class="cx-figure-note">Grey band: stirrups; dashed: cover <i class="cx-sym">c</i><sub class="cx-sym-sub">nom</sub>; CFRP drawn thicker.</figcaption>
+        </figure>
+        <figure class="cx-figure">
+          <svg class="cx-drawing" viewBox="0 0 420 130" role="img" aria-label="Faces: bottom and sides exposed to fire, top ambient">
+            <rect class="cx-draw-concrete" x={sec.x} y="15" width={sec.w} height={sec.h} />
+            {bars.map((b) => <circle class="cx-draw-steel" cx={b.cx} cy={b.cy - 5} r={b.r} />)}
+            <line class="cx-draw-face-ambient" x1={sec.x} x2={sec.x + sec.w} y1="15" y2="15" />
+            <path class="cx-draw-face-fire" fill="none" d={`M${sec.x},15V${15 + sec.h}H${sec.x + sec.w}V15`} />
+          </svg>
+          <ul class="cx-legend">
+            <li><span class="cx-swatch cx-swatch-thick" style="--series: var(--face-fire)"></span>exposed to fire</li>
+            <li><span class="cx-swatch cx-swatch-thick" style="--series: var(--face-ambient)"></span>ambient, 20 °C</li>
+            <li><span class="cx-swatch cx-swatch-thick" style="--series: var(--face-adiabatic)"></span>adiabatic</li>
+          </ul>
+        </figure>
+      </div>
+    </section>
+
+    <section class="mt-10" aria-labelledby="maps">
+      <h2 id="maps" class="text-lg font-semibold">Maps</h2>
+      <p class="mt-1 text-sm text-muted-foreground">
+        A field over the section carries a colour bar under it: temperature from light (cold) to dark (hot); stress blue
+        for compression, grey at zero, red for tension. The same colours in light and dark mode: they are data.
+      </p>
+      <div class="mt-4 grid gap-6 sm:grid-cols-2">
+        <div class="cx-colorbar" style="--colormap: var(--colormap-temperature)">
+          <span><span>20 °C</span><span>500</span><span>1000 °C</span></span>
+        </div>
+        <div class="cx-colorbar" style="--colormap: var(--colormap-stress)">
+          <span><span>−20 MPa</span><span>0</span><span>+20 MPa</span></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="mt-10" aria-labelledby="working">
+      <h2 id="working" class="text-lg font-semibold">While it calculates, files</h2>
+      <p class="mt-1 text-sm text-muted-foreground">
+        A thin bar with the time left for long runs; results greyed while they no longer match the inputs; before the
+        first result, what to do. Files: open and save as buttons, the examples in a menu, a short “Copied” after copying.
+      </p>
+      <div class="mt-4 flex flex-col gap-5">
+        <div class="flex flex-wrap items-center gap-3 text-sm" role="status">
+          <progress class="cx-progress" max="100" value="42" aria-label="Fire analysis"></progress>
+          <span>Fire analysis: 42 %, about 40 s left</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 text-sm">
+          <progress class="cx-progress" aria-label="Waiting for the server"></progress>
+          <span>Waiting for the server</span>
+        </div>
+        <div class="max-w-sm">
+          <p class="cx-notice cx-notice-info">Inputs changed: run the check again.</p>
+          <ul class="cx-summary cx-stale mt-2">
+            <li><span>Flexure</span><span>96 %</span><span class="cx-status-pass">passes</span></li>
+            <li><span>Shear</span><span>0 %</span><span class="cx-status-pass">passes</span></li>
+          </ul>
+        </div>
+        <p class="cx-empty">No results yet. Fill in the steps and press Run check.</p>
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="cx-button"><input type="file" accept="application/json" class="sr-only" />Open inputs (JSON)</label>
+          <button type="button" class="cx-button">Save inputs (JSON)</button>
+          <button type="button" class="cx-button" popovertarget="d-examples" id="d-examples-btn">Load example ▾</button>
+          <ul id="d-examples" class="cx-menu" popover>
+            <li><button type="button">Beam 300 × 600, 2 strips</button></li>
+            <li><button type="button">Slab strip 1000 × 250, 4 strips</button></li>
+            <li><button type="button">T-section, fire 60 min</button></li>
+          </ul>
+          <span class="mx-2 h-6 border-l border-border" aria-hidden="true"></span>
+          <button type="button" class="cx-button">Copy report</button>
+          <span class="cx-confirm" role="status">Copied</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="mt-10" aria-labelledby="dialog">
+      <h2 id="dialog" class="text-lg font-semibold">Dialog</h2>
+      <p class="mt-1 text-sm text-muted-foreground">
+        Only when the user must decide before going on (the terms before the first check). A title, the text, the
+        choices at the bottom right; Esc closes it.
+      </p>
+      <button type="button" class="cx-button mt-4" data-demo-open="d-terms">Run check</button>
+      <dialog id="d-terms" class="cx-dialog" aria-labelledby="d-terms-title">
+        <h1 id="d-terms-title" class="cx-dialog-title">Terms of use</h1>
+        <div class="flex flex-col gap-2 text-sm">
+          <p>The calculation is an aid for a qualified designer, who is responsible for the inputs and the conclusions.</p>
+          <p>The results are not a substitute for an independent check of the design.</p>
+        </div>
+        <label class="cx-check mt-3"><input type="checkbox" data-demo-agree /> I have read the terms and agree</label>
+        <form method="dialog" class="cx-dialog-actions">
+          <button class="cx-button" value="cancel" autofocus>Cancel</button>
+          <button class="cx-button cx-button-primary" value="ok" disabled data-demo-continue>Continue</button>
+        </form>
+      </dialog>
+    </section>
+
+    <section class="mt-10" aria-labelledby="prose">
+      <h2 id="prose" class="text-lg font-semibold">Long text</h2>
+      <p class="mt-1 text-sm text-muted-foreground">
+        Guides and text pages: a readable width, headings with a line under them, lists, figures with a caption, the
+        references numbered. With the shared page index at the side.
+      </p>
+      <div class="cx-prose mt-4">
+        <h2>Fire</h2>
+        <p>
+          The thermal analysis runs on the server and takes from a few seconds to a few minutes. The CFRP counts until
+          the hottest point of its resin reaches the critical temperature <i class="cx-sym">T</i><sub class="cx-sym-sub">crit</sub>;
+          after that the section without CFRP carries the load.
+        </p>
+        <ul>
+          <li>Faces: exposed, ambient or adiabatic, set in step 5.</li>
+          <li>The fire curve: ISO 834 or a gas temperature table.</li>
+        </ul>
+        <figure>
+          <div class="cx-colorbar" style="--colormap: var(--colormap-temperature)"><span><span>20 °C</span><span>1000 °C</span></span></div>
+          <figcaption>Figure 3. The colour scale of the temperature map.</figcaption>
+        </figure>
+        <h3>References</h3>
+        <ol class="cx-references">
+          <li>EN 1992-1-1:2023, Eurocode 2 – Design of concrete structures, Annex J.</li>
+          <li>EN 1992-1-2:2023, Eurocode 2 – Structural fire design.</li>
+        </ol>
       </div>
     </section>
   </div>
+  <section class="mt-16 border-t border-foreground pt-6" aria-labelledby="example">
+    <h2 id="example" class="text-lg font-semibold">In an app: one page</h2>
+    <p class="mt-1 mb-6 text-sm text-muted-foreground">
+      The title and a line under it, the step tabs, the work column and the sidebar that stays in view. Printouts: light,
+      without controls (cx-no-print, cx-print-only).
+    </p>
+    <h3 class="cx-app-title">CFRP strengthening of RC sections</h3>
+    <p class="cx-app-subtitle">Check of a section to EN 1992-1-1:2023, Annex J</p>
+    <p class="cx-notice cx-notice-warning mt-4">Interim text: the calculation is an aid for a qualified designer.</p>
+    <div class="cx-app mt-6">
+      <div class="min-w-0">
+        <nav aria-label="Steps">
+          <ol class="cx-steps">
+            <li><a href="#example"><span class="cx-step-no">0</span> Start</a></li>
+            <li><a href="#example"><span class="cx-step-no">1</span><span class="cx-step-done" aria-label="complete">✓</span> Section</a></li>
+            <li><a href="#example" aria-current="step"><span class="cx-step-no">2</span><span class="cx-step-done" aria-label="complete">✓</span> CFRP</a></li>
+            <li><a href="#example"><span class="cx-step-no">3</span><span class="cx-step-error" aria-label="has errors">!</span> Materials</a></li>
+            <li><a href="#example"><span class="cx-step-no">4</span> Loads</a></li>
+            <li><a href="#example"><span class="cx-step-no">5</span> Fire</a></li>
+            <li><a href="#example"><span class="cx-step-no">6</span> Results</a></li>
+          </ol>
+        </nav>
+        <div class="cx-sections mt-6">
+          <div>
+            <p class="cx-h2"><span class="cx-heading-number">2.1</span>CFRP in flexure (bottom face)</p>
+            <div class="cx-form mt-1">
+              <label class="cx-check"><input type="checkbox" checked /> The section is strengthened in flexure</label>
+              <div class="cx-form-row"><label for="e-n">Number of strips</label><input id="e-n" class="cx-input cx-input-number" value="4" /><span></span></div>
+              <div class="cx-form-row">
+                <span class="cx-label"><label for="e-bf">Strip width <i class="cx-sym">b<sub>f</sub></i></label>
+                  <DemoHint id="e-bf-hint" label="About strip width">From the product sheet.</DemoHint></span>
+                <input id="e-bf" class="cx-input cx-input-number" value="80" /><span>mm</span>
+              </div>
+              <div class="cx-form-row"><label for="e-tf">Strip thickness <i class="cx-sym">t<sub>f</sub></i></label><input id="e-tf" class="cx-input cx-input-number" value="1.2" /><span>mm</span></div>
+            </div>
+          </div>
+          <div class="cx-step-nav">
+            <a class="cx-link text-sm" href="#example">← Section</a>
+            <button type="button" class="cx-button cx-button-primary">Continue: Materials →</button>
+          </div>
+        </div>
+      </div>
+      <aside class="cx-app-sidebar">
+        <div>
+          <p class="cx-h2">Section drawing</p>
+          <svg class="cx-drawing mt-3" viewBox="0 0 420 165" role="img" aria-label="Section 1000 by 250 mm">
+            <rect class="cx-draw-concrete" x={sec.x} y={sec.y} width={sec.w} height={sec.h} />
+            <path class="cx-draw-stirrups" fill-rule="evenodd" d={inset(30) + inset(38)} />
+            <path class="cx-draw-cover" d={inset(30)} />
+            {bars.map((b) => <circle class="cx-draw-steel" cx={b.cx} cy={b.cy} r={b.r} />)}
+            {strips.map((st) => <rect class="cx-draw-cfrp" x={st.x} y={st.y} width={st.w} height="3" />)}
+            <path class="cx-draw-dim" d={`M${sec.x},${sec.y + sec.h + 26}H${sec.x + sec.w}M${sec.x},${sec.y + sec.h + 8}v24M${sec.x + sec.w},${sec.y + sec.h + 8}v24`} />
+            <text x={sec.x + sec.w / 2} y={sec.y + sec.h + 42} text-anchor="middle">1000</text>
+          </svg>
+        </div>
+        <div>
+          <p class="cx-h2">Results <button type="button" class="cx-button cx-button-primary cx-button-small ml-auto">Run check</button></p>
+          <p class="cx-verdict mt-2">Section <span class="cx-status-pass">passes</span></p>
+          <ul class="cx-summary mt-1">
+            <li data-governing><span>Flexure <span class="cx-tag">governing</span></span><span>96 %</span><span class="cx-status-pass">passes</span></li>
+            <li><span>Shear</span><span>0 %</span><span class="cx-status-pass">passes</span></li>
+            <li><span>SLS stresses</span><span></span><span class="cx-status-none">not checked</span></li>
+            <li><span>Fire</span><span>34 %</span><span class="cx-status-pass">passes</span></li>
+          </ul>
+          <a class="cx-link mt-2 inline-block text-sm" href="#results">Detailed results</a>
+        </div>
+      </aside>
+    </div>
+  </section>
 </Demo>
 
 <script>
@@ -380,6 +779,25 @@ const times = [
         for (const other of items) other.setAttribute('aria-pressed', String(other === item));
       });
   }
+  // Demo only: the dialog opens with showModal(); Continue waits for the agreement.
+  for (const b of document.querySelectorAll<HTMLButtonElement>('[data-demo-open]'))
+    b.addEventListener('click', () => (document.getElementById(b.dataset.demoOpen!) as HTMLDialogElement).showModal());
+  for (const box of document.querySelectorAll<HTMLInputElement>('[data-demo-agree]'))
+    box.addEventListener('change', () => {
+      const go = box.closest('dialog')!.querySelector<HTMLButtonElement>('[data-demo-continue]')!;
+      go.disabled = !box.checked;
+    });
+  // The "?" hints: aria-expanded follows the popover (toggle does not bubble: listen in the capture phase).
+  document.addEventListener(
+    'toggle',
+    (e) => {
+      const pop = e.target as HTMLElement;
+      if (!pop.classList?.contains('cx-hint-popover')) return;
+      for (const t of document.querySelectorAll(`[popovertarget="${CSS.escape(pop.id)}"]`))
+        t.setAttribute('aria-expanded', String((e as ToggleEvent).newState === 'open'));
+    },
+    true,
+  );
   // Demo only: the time slider and its - and + buttons move together.
   for (const bar of document.querySelectorAll<HTMLElement>('[data-demo-time]')) {
     const range = bar.querySelector<HTMLInputElement>('input[type=range]')!;
